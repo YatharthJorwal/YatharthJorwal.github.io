@@ -1,13 +1,14 @@
 /* =====================================================================
    Yatharth Webs — the studio desk (3D homepage hero)
 
-   Everything on the desk is built in code: no model files, no images.
-   Each project in assets/projects.js that has an entry in SPOTS below
-   gets an object on the desk. To add one: write a build function,
-   add it to BUILD, give it a place in SPOTS and a position in TOUR.
-   Right now that is 16 projects: 15 objects on the desk plus the
-   terminal running on the monitor. (The chai, the lamp and the price
-   tag are props, not projects.)
+   The room and the fixed furniture are built in code; the objects on the
+   desk are Blender models (assets/models/<id>.glb) with their labels
+   painted on from canvases here. Each project in assets/projects.js that
+   has an entry in SPOTS below gets an object on the desk. To add one:
+   export a model, write a build function, add it to BUILD, give it a
+   place in SPOTS and a position in TOUR. Right now that is 15 projects:
+   14 objects on the desk plus the terminal running on the monitor.
+   (The chai, the lamp and the price tag are props, not projects.)
 
    The room wears the site's Graphite theme: graphite wall and desk,
    LEDs that drift through warm lamp tones (see LEDS below), a warm
@@ -21,6 +22,9 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const hero = document.getElementById('desk');
 const canvas = document.getElementById('deskCanvas');
@@ -47,6 +51,12 @@ const ui = {
   bar: $('#deskBar'), hint: $('#deskHint'), clock: $('#deskClock')
 };
 const LIST = typeof PROJECTS !== 'undefined' ? PROJECTS : [];
+/* the desk objects are Blender models: start fetching them now, while the fonts load. A model that fails to load is left off the desk. */
+const MODEL_IDS = ['tigerking', 'nitida', 'ideserve', 'aurenframe', 'pagani', 'ginniplus', 'vedicratna', 'echo', 'detent', 'techfinds', 'trishla', 'isha', 'dkcc', 'insteadco', 'chai'];
+/* the models are Draco-compressed; the decoder comes from the same three.js release the import map pins */
+const gltf = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/'));
+const modelsP = Promise.all(MODEL_IDS.map(id => gltf.loadAsync(`assets/models/${id}.glb`).then(m => [id, m.scene], err => { console.warn('[desk] model', id, err); return [id, null]; })))
+  .then(Object.fromEntries);
 const CAT = { shop: 'Live client site', mockup: 'Sample mockup', own: 'My own build' };
 
 /* The labels on the objects are drawn onto canvases once, so the fonts have to be there first.
@@ -321,115 +331,71 @@ scrim.visible = false; scene.add(scrim);
 
 /* =====================================================================
    THE OBJECTS
-   Each builder returns a Group sitting on y = 0. Optional extras:
+   Modelled in Blender and exported as assets/models/<id>.glb: real proportions, small bevels,
+   PBR materials. Each model sits on y = 0 with its front towards the camera (+z).
+   Brand artwork is still drawn on canvases here (sharp at any size) and painted onto the
+   model's LABEL_* materials. Parts that move are separate named nodes.
+   Each builder returns the model with optional extras:
      g.userData.tick(dt, t, item)  per-frame animation
      g.userData.after              things to add after the hit box is measured (glows)
    ===================================================================== */
-
-/* Bhatti Pizza Co. — an open pizza box */
-function buildPizza() {
-  const g = new THREE.Group(), S = .3, red = std(0xc6301b, { roughness: .82 }), kraft = std(0xcaa678, { roughness: .92 });
-  g.add(mesh(rbox(S, .034, S, .005), red, 0, .017, 0));
-  g.add(mesh(new THREE.BoxGeometry(S - .02, .003, S - .02), kraft, 0, .0355, 0));
-  const lid = new THREE.Group(); lid.position.set(0, .034, -S / 2); lid.rotation.x = -1.86;
-  lid.add(mesh(rbox(S, .007, S, .003), red, 0, 0, S / 2));
-  const logo = decal(S - .02, S - .02, tex(384, 384, (c, w, h) => {
-    c.fillStyle = '#caa678'; c.fillRect(0, 0, w, h);
-    c.strokeStyle = '#7a1410'; c.lineWidth = 10; c.beginPath(); c.arc(w / 2, h / 2 - 16, 96, 0, TAU); c.stroke();
-    c.fillStyle = '#7a1410'; c.textAlign = 'center'; c.font = `700 150px ${DISPLAY}`; c.fillText('B', w / 2, h / 2 + 36);
-    c.font = `700 30px ${DISPLAY}`; c.fillText('BHATTI PIZZA CO.', w / 2, h - 56);
-    c.font = `600 20px ${DISPLAY}`; c.fillText('WOOD-FIRED · HAUZ KHAS', w / 2, h - 26);
-  }), { roughness: .92 });
-  logo.rotation.x = Math.PI / 2; logo.position.set(0, -.0042, S / 2); lid.add(logo);
-  g.add(lid);
-  const topMat = std(0xffffff, { roughness: .7, map: tex(512, 512, (c, w) => {
-    const R = w / 2, circle = (x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
-    circle(R, R, R, '#d39447'); circle(R, R, R * .87, '#b3341b'); circle(R, R, R * .82, '#f1c453');
-    for (let i = 0; i < 46; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * R * .78; circle(R + Math.cos(a) * d, R + Math.sin(a) * d, 10 + rnd() * 22, rnd() < .5 ? 'rgba(250,226,150,.55)' : 'rgba(226,160,52,.5)'); }
-    for (let i = 0; i < 11; i++) { const a = i * 2.4 + .3, d = R * (.2 + .5 * ((i * .37) % 1)); const x = R + Math.cos(a) * d, y = R + Math.sin(a) * d; circle(x, y, 27, '#8f1f14'); circle(x, y, 22, '#b5301f'); circle(x - 6, y - 6, 4, 'rgba(255,200,170,.35)'); }
-    c.fillStyle = '#2f7d32';
-    for (let i = 0; i < 8; i++) { const a = i * 1.9 + 1, d = R * (.25 + .45 * ((i * .53) % 1)); c.save(); c.translate(R + Math.cos(a) * d, R + Math.sin(a) * d); c.rotate(a * 2); c.beginPath(); c.ellipse(0, 0, 16, 8, 0, 0, TAU); c.fill(); c.restore(); }
-  }) });
-  const crust = std(0xc98c44, { roughness: .85 }), cut = TAU / 8, a0 = .2;
-  const pie = mesh(new THREE.CylinderGeometry(.128, .128, .012, 56, 1, false, a0 + cut, TAU - cut), [crust, topMat, crust], 0, .043, 0);
-  const slice = mesh(new THREE.CylinderGeometry(.128, .128, .012, 10, 1, false, a0, cut), [crust, topMat, crust], Math.sin(a0 + cut / 2) * .034, .05, Math.cos(a0 + cut / 2) * .034);
-  slice.rotation.x = -.16; g.add(pie, slice);
-  return g;
-}
-
-/* Kaagaz Studio — notebooks and a pencil cup */
-function buildStationery() {
-  const g = new THREE.Group();
-  const books = [[.2, .27, .018, 0xd8b48f, .05], [.19, .26, .015, 0x6b2f16, -.07], [.172, .238, .013, 0xf2e7d5, .12]];
-  let y = 0;
-  for (const [w, d, t, col, rot] of books) {
-    const b = mesh(plateGeo(w, d, .012, t), std(col, { roughness: .85 }), -.03, y, 0); b.rotation.y = rot; g.add(b);
-    const pages = mesh(new THREE.BoxGeometry(w - .012, t - .006, d - .008), std(0xfbf6ea, { roughness: .95 }), -.03 + .004, y + t / 2, 0); pages.rotation.y = rot; g.add(pages);
-    y += t;
-  }
-  const label = decal(.09, .05, tex(256, 142, (c, w, h) => {
-    c.fillStyle = '#fffaf0'; c.fillRect(0, 0, w, h); c.strokeStyle = '#6b2f16'; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, h - 16);
-    c.fillStyle = '#6b2f16'; c.textAlign = 'center'; c.font = `italic 700 62px Georgia,serif`; c.fillText('Kaagaz', w / 2, 92);
-  }));
-  label.rotation.set(-Math.PI / 2, 0, .12); label.position.set(-.03, y + .0008, .02); g.add(label);
-  const band = mesh(new THREE.BoxGeometry(.012, .002, .24), std(0x6b2f16), .03, y + .001, 0); band.rotation.y = .12; g.add(band);
-  const cup = new THREE.Group(); cup.position.set(.15, 0, -.07);
-  cup.add(mesh(cylG(.042, .035, .1, 28, true), std(0xb9553a, { roughness: .7, side: THREE.DoubleSide }), 0, .05, 0));
-  cup.add(mesh(cylG(.035, .035, .004, 28), std(0x8f3f2a), 0, .002, 0));
-  [[0xffd23f, -.012, .004, .1, .12], [0x2eb9b9, .014, -.008, -.12, .06], [0xe5383b, .002, .016, .04, -.14], [0x0f1b3d, -.006, -.016, -.06, -.1], [0xf2e7d5, .018, .012, .15, .1]].forEach(([col, x, z, rz, rx], i) => {
-    const p = new THREE.Group(); p.position.set(x, .012, z); p.rotation.set(rx, 0, rz);
-    const len = .15 + (i % 3) * .012;
-    p.add(mesh(cylG(.0052, .0052, len, 6), std(col, { roughness: .5 }), 0, len / 2, 0));
-    p.add(mesh(new THREE.ConeGeometry(.0052, .016, 6), std(0xe8c9a0), 0, len + .008, 0));
-    p.add(mesh(new THREE.ConeGeometry(.002, .006, 6), std(0x222222), 0, len + .0135, 0));
-    cup.add(p);
+const MODELS = await modelsP;
+const part = (g, name) => g.getObjectByName(name);
+const matsOf = node => { const out = []; node.traverse(o => { if (o.isMesh) out.push(o.material); }); return out; };
+function centre(g, node) { g.updateMatrixWorld(true); return new THREE.Box3().setFromObject(node).getCenter(new V3()); }
+/* Static parts that share a material are merged into one mesh (the keyboard alone is 113 parts), so the desk
+   stays at a sane number of draw calls. Parts named in `keep` (and everything under them) stay separate: they move. */
+function mergeStatic(g, keep) {
+  g.updateMatrixWorld(true);
+  const kept = new Set(); keep.forEach(n => { const o = typeof n === 'string' ? part(g, n) : null; if (o) o.traverse(c => kept.add(c)); });
+  g.traverse(o => { if (keep.some(n => n instanceof RegExp && n.test(o.name))) o.traverse(c => kept.add(c)); });
+  const groups = new Map();
+  g.traverse(o => {
+    if (!o.isMesh || kept.has(o) || Array.isArray(o.material)) return;
+    const geo = o.geometry, sig = o.material.uuid + '|' + Object.keys(geo.attributes).sort().join() + '|' + !!geo.index;
+    if (!groups.has(sig)) groups.set(sig, []); groups.get(sig).push(o);
   });
-  g.add(cup);
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const merged = mergeGeometries(list.map(o => o.geometry.clone().applyMatrix4(o.matrixWorld)));
+    if (!merged) continue;
+    list.forEach(o => o.removeFromParent());
+    const m = new THREE.Mesh(merged, list[0].material); m.name = list[0].name; g.add(m);
+  }
+}
+function model(id, keep = []) {
+  const g = MODELS[id]; if (!g) return null;
+  mergeStatic(g, keep);
+  g.traverse(o => {
+    if (!o.isMesh) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    o.castShadow = o.geometry.boundingSphere.radius > .012;   // tiny parts do not need a shadow pass
+    o.receiveShadow = true;
+    const m = o.material;
+    for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = ANISO;
+    /* phones and weaker machines: refraction re-renders the whole scene, plain see-through glass is close enough */
+    if (tier !== 'full' && m.transmission > 0) { m.transmission = 0; m.transparent = true; m.opacity = .35; }
+  });
   return g;
 }
-
-/* Manzil Tours & Travels — a folded route map with a toy SUV on it */
-function buildMap() {
-  const g = new THREE.Group();
-  const geo = new THREE.PlaneGeometry(.38, .26, 3, 1); geo.rotateX(-Math.PI / 2);
-  const pos = geo.attributes.position, fold = [.003, .021, .003, .021];
-  for (let i = 0; i < pos.count; i++) pos.setY(i, fold[i % 4]);
-  geo.computeVertexNormals();
-  const paper = mesh(geo, std(0xffffff, { roughness: .92, side: THREE.DoubleSide, map: tex(760, 520, (c, w, h) => {
-    c.fillStyle = '#f3ead6'; c.fillRect(0, 0, w, h);
-    c.fillStyle = '#cfe3c3'; [[120, 110, 90, 60], [600, 380, 120, 70], [420, 90, 70, 40]].forEach(([x, y, a, b]) => { c.beginPath(); c.ellipse(x, y, a, b, .3, 0, TAU); c.fill(); });
-    c.strokeStyle = '#a9d0e8'; c.lineWidth = 26; c.lineCap = 'round'; c.beginPath(); c.moveTo(560, -20); c.bezierCurveTo(500, 160, 640, 300, 520, 560); c.stroke();
-    c.strokeStyle = '#d9cdb3'; c.lineWidth = 5;
-    for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(-20, 40 + i * 62 + (i % 2) * 14); c.lineTo(w + 20, 10 + i * 62); c.stroke(); c.beginPath(); c.moveTo(50 + i * 88, -10); c.lineTo(20 + i * 88, h + 10); c.stroke(); }
-    const route = () => { c.beginPath(); c.moveTo(110, 420); c.bezierCurveTo(230, 400, 250, 250, 370, 250); c.bezierCurveTo(480, 250, 470, 130, 640, 110); };
-    c.strokeStyle = '#10275a'; c.lineWidth = 20; route(); c.stroke(); c.strokeStyle = '#ffd23f'; c.lineWidth = 11; route(); c.stroke();
-    c.fillStyle = '#10275a'; c.beginPath(); c.arc(110, 420, 15, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(110, 420, 6, 0, TAU); c.fill();
-    c.fillStyle = '#10275a'; c.font = `700 34px ${DISPLAY}`; c.fillText('DELHI NCR', 40, 62); c.font = `600 20px ${DISPLAY}`; c.fillText('Manzil Tours & Travels', 40, 92);
-    c.fillStyle = 'rgba(60,40,20,.08)'; c.fillRect(w / 3 - 3, 0, 6, h); c.fillRect(w * 2 / 3 - 3, 0, 6, h);
-  }) }));
-  g.add(paper);
-  const suv = new THREE.Group(); suv.position.set(-.085, .014, .045); suv.rotation.y = .5;
-  const blue = std(0x1e4aa8, { roughness: .35, metalness: .3 }), tyre = std(0x15161a, { roughness: .9 });
-  suv.add(mesh(rbox(.13, .04, .062, .012), blue, 0, .042, 0));
-  suv.add(mesh(rbox(.082, .034, .056, .012), std(0x0c1836, { roughness: .15, metalness: .5 }), -.01, .074, 0));
-  suv.add(mesh(rbox(.03, .012, .016, .004), std(0xffd23f), -.01, .096, 0));
-  for (const [x, z] of [[.042, .031], [.042, -.031], [-.042, .031], [-.042, -.031]]) { const w = mesh(cylG(.02, .02, .016, 18), tyre, x, .02, z); w.rotation.x = Math.PI / 2; suv.add(w); }
-  g.add(suv);
-  const pin = new THREE.Group(); pin.position.set(.13, .02, -.074);
-  pin.add(mesh(new THREE.SphereGeometry(.015, 16, 12), std(0xe5383b, { roughness: .3 }), 0, .045, 0));
-  const tip = mesh(new THREE.ConeGeometry(.008, .034, 12), std(0xe5383b, { roughness: .3 }), 0, .018, 0); tip.rotation.x = Math.PI; pin.add(tip);
-  g.add(pin);
-  g.userData.tick = (dt, t) => { pin.position.y = .02 + Math.abs(Math.sin(t * 2.2)) * .012; };
-  return g;
+/* paint canvas artwork onto a LABEL_* slot. glTF UVs put v = 0 at the top of the image, hence flipY = false */
+function label(g, name, map) {
+  map.flipY = false;
+  g.traverse(o => {
+    if (!o.isMesh || o.material.name !== name) return;
+    const m = o.material.clone(); m.map = map; m.color.set(0xffffff); m.needsUpdate = true; o.material = m;
+  });
+}
+/* an emissive part that breathes: remembers its exported strength and scales it */
+function breathe(node) {
+  const ms = node ? matsOf(node) : []; ms.forEach(m => { m.userData.e0 = m.emissiveIntensity; });
+  return k => ms.forEach(m => { m.emissiveIntensity = m.userData.e0 * k; });
 }
 
-/* The Tiger King — a framed miniature leaning on the wall */
+/* The Tiger King — a framed Rajasthani-style miniature leaning on the wall */
 function buildFrame() {
-  const g = new THREE.Group(), W = .27, H = .35, lean = new THREE.Group();
-  lean.add(mesh(rbox(W, H, .022, .006), std(0x4d1a0e, { roughness: .6 }), 0, H / 2, 0));
-  lean.add(mesh(new THREE.BoxGeometry(W - .03, H - .03, .004), gold(0xc9a24a, .4), 0, H / 2, .0105));
-  const art = decal(W - .046, H - .046, tex(448, 608, paintTiger)); art.position.set(0, H / 2, .0132); lean.add(art);
-  lean.rotation.x = -.17; g.add(lean);
+  const g = model('tigerking'); if (!g) return null;
+  label(g, 'LABEL_art', tex(448, 608, paintTiger));
   return g;
 }
 function paintTiger(c, w, h) {
@@ -474,288 +440,135 @@ function paintTiger(c, w, h) {
   c.fillStyle = '#f0b84a'; c.textAlign = 'center'; c.font = `700 30px ${DISPLAY}`; c.fillText('THE TIGER KING', w / 2, h - m - 24);
 }
 
-/* Auren Frame — matte spectacles */
-function buildGlasses() {
-  const g = new THREE.Group(), frame = std(0x17171b, { roughness: .6 }), au = gold(0xc9a45c, .3);
-  const lens = new THREE.MeshStandardMaterial({ color: 0xa8bdd2, transparent: true, opacity: .26, roughness: .04, metalness: .3, side: THREE.DoubleSide });
-  for (const s of [-1, 1]) {
-    const rim = mesh(new THREE.TorusGeometry(.036, .0048, 10, 44), frame, s * .048, .048, 0); rim.scale.x = 1.13; g.add(rim);
-    const l = new THREE.Mesh(new THREE.CircleGeometry(.036, 36), lens); l.position.copy(rim.position); l.scale.x = 1.13; g.add(l);
-    g.add(mesh(rbox(.013, .011, .009, .002), au, s * .094, .055, -.003));
-    g.add(tube(new V3(s * .096, .055, -.006), new V3(s * .1, .04, -.14), .0034, frame, 8));
-    g.add(tube(new V3(s * .1, .04, -.14), new V3(s * .098, .012, -.162), .0034, frame, 8));
-  }
-  const bridge = mesh(new THREE.TorusGeometry(.0105, .0036, 8, 18, Math.PI), au, 0, .053, 0); g.add(bridge);
-  g.rotation.x = -.06;
-  const wrap = new THREE.Group(); wrap.add(g); return wrap;
-}
+/* Auren Frame — Median I, matte acetate spectacles, open on the desk */
+function buildGlasses() { return model('aurenframe'); }
 
-/* EchoBridge — the companion ring floating over its charging puck */
+/* EchoBridge — the titanium ring standing in its charging cradle; its sensor and the dock's light guide pulse */
 function buildEchoRing() {
-  const g = new THREE.Group(), teal = 0x5eead4;
-  g.add(mesh(cylG(.058, .062, .018, 40), std(0x231552, { roughness: .35, metalness: .3 }), 0, .009, 0));
-  const line = new THREE.Mesh(new THREE.TorusGeometry(.04, .0022, 8, 56), basic(teal)); line.rotation.x = Math.PI / 2; line.position.y = .0185; g.add(line);
-  const ring = new THREE.Group(); ring.position.y = .092;
-  ring.add(mesh(new THREE.TorusGeometry(.028, .0078, 18, 56), std(0x3a3160, { metalness: .95, roughness: .22 })));
-  const inner = new THREE.Mesh(new THREE.TorusGeometry(.0218, .002, 8, 56), basic(teal)); ring.add(inner);
-  g.add(ring);
-  const halo = glow(teal, .2, .5); halo.position.y = .04;
+  const g = model('echo', ['ring', 'dock_led']); if (!g) return null;
+  g.scale.setScalar(.55);   // modelled to fill the old box, glow included: this brings the ring back to the size of the things around it
+  const teal = 0x5eead4, sensor = breathe(part(g, 'ring_led')), guide = breathe(part(g, 'dock_led'));
+  const halo = glow(teal, .2, .5); halo.position.y = .035;
   g.userData.after = [halo];
   g.userData.tick = (dt, t) => {
-    ring.rotation.set(1.05 + Math.sin(t * .9) * .18, t * .8, 0); ring.position.y = .092 + Math.sin(t * 1.6) * .008;
-    const p = .55 + .45 * Math.sin(t * 2.4); halo.material.opacity = .25 + .35 * p; inner.material.color.setHex(teal).multiplyScalar(.6 + .4 * p);
+    const p = reduce ? .7 : .55 + .45 * Math.sin(t * 2.4);
+    halo.material.opacity = .2 + .3 * p; sensor(.6 + .4 * p); guide(.5 + .5 * p);
   };
   return g;
 }
 
-/* Detent — a 65% mechanical keyboard with a rotary knob; keys press as the terminal types */
+/* Detent — a custom mechanical keyboard; keys press as the terminal types */
 const kb = { press() {} };
 function buildKeyboard() {
-  const g = new THREE.Group(), U = .0262, rows = [
-    [...Array(14).fill(1)], [1.5, ...Array(12).fill(1), 1.5], [1.75, ...Array(11).fill(1), 2.25],
-    [2.25, ...Array(10).fill(1), 1.75, 1], [1.25, 1.25, 1.25, 6.25, 1, 1, 1, 1, 1]
-  ];
-  const tilt = new THREE.Group(); tilt.rotation.x = .07;
-  tilt.add(mesh(plateGeo(.425, .158, .014, .02, .003), std(0x1d2026, { roughness: .4, metalness: .5 }), 0, .003, 0));
-  const keys = [];
-  rows.forEach((row, r) => { let x = -7.5 * U; row.forEach((w, i) => {
-    const edge = i === 0 || i === row.length - 1 || r === 4;
-    keys.push({ x: x + w * U / 2, z: (r - 2) * U, w, col: (r === 0 && i === 0) || (r === 2 && i === row.length - 1) ? 0xf0a03c : (edge && w !== 6.25) ? 0x3b4049 : 0xece6d8 });
-    x += w * U;
-  }); });
-  const inst = new THREE.InstancedMesh(rbox(.0232, .012, .0232, .0038, 2), std(0xffffff, { roughness: .55 }), keys.length);
-  inst.castShadow = true; inst.receiveShadow = true;
-  const m4 = new THREE.Matrix4(), col = new THREE.Color(), press = new Float32Array(keys.length);
-  const setKey = i => { const k = keys[i]; m4.makeScale((k.w * U - .003) / .0232, 1, 1); m4.setPosition(k.x, .0315 - press[i] * .0055, k.z); inst.setMatrixAt(i, m4); };
-  keys.forEach((k, i) => { setKey(i); inst.setColorAt(i, col.setHex(k.col)); });
-  tilt.add(inst);
-  const knob = mesh(cylG(.0105, .0115, .017, 24), std(0xf0a03c, { metalness: .8, roughness: .3 }), 7 * U, .034, -2 * U); tilt.add(knob);
-  g.add(tilt);
+  /* only the letter keys and the space bar press (the terminal types letters); the other caps merge into the static board */
+  const LIVE = /^key_(?:[234]_(?:[1-9]|10)|5_3)$/;
+  const g = model('detent', [LIVE, 'knob']); if (!g) return null;
+  const keys = []; g.traverse(o => { if (LIVE.test(o.name)) keys.push(o); });
+  keys.forEach(k => k.traverse(o => { o.castShadow = false; }));   // 104 caps: the case's shadow is enough
+  const rest = keys.map(k => k.position.y), press = new Float32Array(keys.length), knob = part(g, 'knob');
   let live = false;
-  kb.press = i => { press[i === undefined ? (rnd() * keys.length) | 0 : i] = 1; live = true; };
+  kb.press = i => { if (!keys.length) return; press[i === undefined ? (rnd() * keys.length) | 0 : i] = 1; live = true; };
   g.userData.tick = (dt, t, it) => {
     if (it && (it.hov > .5 || it.kGoal === 1) && rnd() < dt * 9) kb.press();
-    knob.rotation.y = t * .6;
+    if (knob) knob.rotation.y = t * .6;
     if (!live) return; live = false;
-    for (let i = 0; i < press.length; i++) if (press[i] > 0) { press[i] = Math.max(0, press[i] - dt * 7); setKey(i); live = true; }
-    inst.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < press.length; i++) if (press[i] > 0) { press[i] = Math.max(0, press[i] - dt * 7); keys[i].position.y = rest[i] - press[i] * .004; live = true; }
   };
   return g;
 }
 
-/* iDeserve Nutrition — a tub and a shaker */
+/* iDeserve Nutrition — a 1 kg tub and a shaker */
 function buildTub() {
-  const g = new THREE.Group(), black = std(0x121210, { roughness: .45 });
-  const label = std(0xffffff, { roughness: .5, map: tex(1024, 320, (c, w, h) => {
-    c.fillStyle = '#0d0d0b'; c.fillRect(0, 0, w, h);
-    c.fillStyle = '#e3c04d'; c.fillRect(0, 22, w, 8); c.fillRect(0, h - 30, w, 8);
-    c.textAlign = 'center'; c.font = `700 150px ${DISPLAY}`; c.fillText('iD', w / 2, 178);
+  const g = model('ideserve'); if (!g) return null;
+  label(g, 'LABEL_tub', tex(1024, 450, (c, w) => {   /* the slot is the front half of the wrap, about 2.3 : 1 */
+    c.fillStyle = '#0d0d0b'; c.fillRect(0, 0, w, 450); c.translate(0, 65); const h = 320;
+    c.fillStyle = '#e3c04d'; c.textAlign = 'center'; c.font = `700 150px ${DISPLAY}`; c.fillText('iD', w / 2, 178);
     c.font = `700 34px ${DISPLAY}`; c.fillText('iDESERVE NUTRITION', w / 2, 232);
     c.fillStyle = '#b9b39a'; c.font = `600 22px ${DISPLAY}`; c.fillText('PERFORMANCE NUTRITION', w / 2, 266);
     c.fillStyle = '#e3c04d'; for (const x of [150, w - 150]) { c.beginPath(); c.arc(x, h / 2, 46, 0, TAU); c.fill(); }
     c.fillStyle = '#0d0d0b'; c.font = `700 44px ${DISPLAY}`; c.fillText('iD', 150, h / 2 + 16); c.fillText('iD', w - 150, h / 2 + 16);
-  }) });
-  const tub = mesh(cylG(.066, .066, .15, 48), [label, black, black], 0, .075, 0); tub.rotation.y = Math.PI; g.add(tub);
-  g.add(mesh(cylG(.07, .07, .03, 48), std(0x1b1b18, { roughness: .3 }), 0, .165, 0));
-  g.add(mesh(cylG(.058, .058, .004, 40), gold(0xe3c04d, .35), 0, .1815, 0));
-  const sh = new THREE.Group(); sh.position.set(.125, 0, .05);
-  const smoke = new THREE.MeshStandardMaterial({ color: 0x3a3626, transparent: true, opacity: .62, roughness: .15 });
-  sh.add(mesh(cylG(.034, .029, .14, 32), smoke, 0, .07, 0));
-  sh.add(mesh(cylG(.028, .026, .07, 32), std(0xe3c04d, { roughness: .5 }), 0, .04, 0));
-  sh.add(mesh(cylG(.037, .037, .03, 32), black, 0, .155, 0));
-  sh.add(mesh(cylG(.012, .014, .02, 16), black, .012, .18, 0));
-  g.add(sh);
+  }));
   return g;
 }
 
-/* Pagani Imola — a scale model on a plinth */
+/* Pagani Imola study — a 1:12 scale model on a display plinth */
 function buildCar() {
-  const g = new THREE.Group(), paint = std(0x2448c9, { metalness: .78, roughness: .24 });
-  g.add(mesh(plateGeo(.4, .19, .012, .016, .003), std(0x0c1022, { roughness: .25, metalness: .4 }), 0, .003, 0));
-  g.add(mesh(new THREE.BoxGeometry(.07, .002, .018), gold(0xc7a04c, .4), .12, .0225, .075));
-  const car = new THREE.Group(); car.position.y = .022;
-  const s = new THREE.Shape();
-  s.moveTo(-.155, .020); s.lineTo(.150, .020); s.quadraticCurveTo(.172, .024, .168, .038);
-  s.quadraticCurveTo(.09, .054, 0, .060); s.quadraticCurveTo(-.09, .066, -.150, .068);
-  s.lineTo(-.160, .052); s.quadraticCurveTo(-.164, .030, -.155, .020);
-  const body = new THREE.ExtrudeGeometry(s, { depth: .092, bevelEnabled: true, bevelThickness: .012, bevelSize: .008, bevelSegments: 3, curveSegments: 12 });
-  body.translate(0, 0, -.046); car.add(mesh(body, paint));
-  const canopy = mesh(new THREE.SphereGeometry(1, 28, 18), std(0x0a0f20, { metalness: .7, roughness: .06 }), -.03, .06, 0); canopy.scale.set(.098, .03, .041); car.add(canopy);
-  const tyre = std(0x121317, { roughness: .85 }), hub = std(0xcfd6e6, { metalness: 1, roughness: .25 });
-  for (const [x, z] of [[.098, .052], [.098, -.052], [-.1, .052], [-.1, -.052]]) {
-    const w = mesh(cylG(.027, .027, .024, 24), tyre, x, .027, z); w.rotation.x = Math.PI / 2; car.add(w);
-    const h = mesh(cylG(.015, .015, .026, 16), hub, x, .027, z); h.rotation.x = Math.PI / 2; car.add(h);
-  }
-  car.add(mesh(rbox(.04, .005, .124, .002), std(0x8fb4ff, { metalness: .6, roughness: .3 }), -.15, .098, 0));
-  for (const z of [-.036, .036]) car.add(mesh(new THREE.BoxGeometry(.008, .03, .005), std(0x0c1022), -.146, .082, z));
-  for (const z of [-.034, .034]) car.add(new THREE.Mesh(new THREE.SphereGeometry(.006, 10, 8), basic(0xcfe0ff)).translateX(.163).translateY(.036).translateZ(z));
-  car.add(mesh(new THREE.BoxGeometry(.2, .002, .014), std(0x8fb4ff, { metalness: .5, roughness: .3 }), .03, .0625, 0));
-  g.add(car);
+  const g = model('pagani'); if (!g) return null;
+  g.traverse(o => { if (o.isMesh && o.material.name === 'rim_alloy') { o.material.color.set(0x2b2e34); o.material.metalness = 1; o.material.roughness = .3; } });   // dark alloy, not toy-white rims
+  label(g, 'LABEL_plate', tex(696, 60, (c, w, h) => {
+    c.fillStyle = '#b4b8bd'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#1a1d22'; c.textAlign = 'center'; c.font = `700 30px ${DISPLAY}`; c.fillText('IMOLA STUDY  ·  1:12', w / 2, 41);
+  }));
   return g;
 }
 
-/* Tech Finds — a phone in a custom case, on a stand */
+/* Tech Finds — a phone in a custom printed case, on a folding stand */
 function buildPhone() {
-  const g = new THREE.Group(), lean = new THREE.Group(); lean.position.set(0, .012, .012); lean.rotation.x = -.3;
-  const W = .088, H = .18;
-  const body = mesh(plateGeo(W, H, .014, .011, .0015), std(0x101426, { roughness: .5 }), 0, H / 2, -.0055); body.rotation.x = Math.PI / 2; lean.add(body);
-  const art = decal(W - .004, H - .004, tex(352, 720, (c, w, h) => {
-    c.fillStyle = '#0f1220'; c.beginPath(); c.roundRect(0, 0, w, h, 52); c.fill();
-    c.save(); c.beginPath(); c.roundRect(0, 0, w, h, 52); c.clip();
+  const g = model('techfinds'); if (!g) return null;
+  label(g, 'LABEL_case', tex(352, 720, (c, w, h) => {
+    c.fillStyle = '#0f1220'; c.fillRect(0, 0, w, h);
     c.strokeStyle = '#e0b45a'; c.lineWidth = 5;
     for (let i = -6; i < 14; i++) { c.globalAlpha = .22 + .5 * ((i + 6) % 3 === 0); c.beginPath(); c.moveTo(-40, i * 70); c.lineTo(w + 40, i * 70 + 260); c.stroke(); }
     c.globalAlpha = 1; c.fillStyle = '#262b4a'; c.beginPath(); c.arc(w / 2, h * .62, 96, 0, TAU); c.fill();
     c.strokeStyle = '#e0b45a'; c.lineWidth = 6; c.beginPath(); c.arc(w / 2, h * .62, 96, 0, TAU); c.stroke();
     c.fillStyle = '#e0b45a'; c.textAlign = 'center'; c.font = `700 96px ${DISPLAY}`; c.fillText('TF', w / 2, h * .62 + 34);
     c.font = `700 24px ${DISPLAY}`; c.fillText('TECH FINDS', w / 2, h - 60);
-    c.restore();
-  }), { alphaTest: .5, roughness: .45 });
-  art.position.set(0, H / 2, .0076); lean.add(art);
-  lean.add(mesh(rbox(.04, .04, .006, .0028), std(0x1b2036, { roughness: .3, metalness: .5 }), -.018, H - .034, .009));
-  for (const [x, y] of [[-.027, H - .025], [-.009, H - .025], [-.018, H - .044]]) { const l = mesh(cylG(.0065, .0065, .004, 16), std(0x05070d, { roughness: .05, metalness: .8 }), x, y, .0125); l.rotation.x = Math.PI / 2; lean.add(l); }
-  g.add(lean);
-  const stand = std(0xe0b45a, { metalness: .9, roughness: .35 });
-  g.add(mesh(rbox(.075, .008, .085, .003), stand, 0, .004, -.02));
-  g.add(mesh(rbox(.075, .016, .008, .003), stand, 0, .012, .022));
-  const back = mesh(rbox(.05, .11, .006, .002), stand, 0, .058, -.03); back.rotation.x = -.3; g.add(back);
+  }));
   return g;
 }
 
-/* Ginni Plus — a brass lever handle and a knob on a showroom sample board */
+/* Ginni Plus — a brass lever handle on a showroom sample stand */
 function buildHandle() {
-  const g = new THREE.Group(), lean = new THREE.Group(); lean.rotation.x = -.2;
-  const brass = gold(0xd4af37, .26);
-  lean.add(mesh(rbox(.17, .24, .02, .006), std(0x3d2a12, { roughness: .55 }), 0, .12, 0));
-  const z = r => { r.rotation.x = Math.PI / 2; return r; };
-  lean.add(z(mesh(cylG(.03, .03, .008, 32), brass, -.03, .165, .014)));
-  lean.add(z(mesh(cylG(.009, .009, .034, 16), brass, -.03, .165, .032)));
-  lean.add(mesh(rbox(.125, .017, .015, .007), brass, .025, .165, .05));
-  lean.add(z(mesh(cylG(.021, .021, .007, 28), brass, -.03, .07, .0135)));
-  lean.add(z(mesh(cylG(.007, .007, .026, 14), brass, -.03, .07, .028)));
-  const knob = mesh(new THREE.SphereGeometry(.021, 24, 16), brass, -.03, .07, .05); knob.scale.z = .72; lean.add(knob);
-  const plate = decal(.07, .03, tex(256, 110, (c, w, h) => {
-    c.fillStyle = '#d4af37'; c.fillRect(0, 0, w, h); c.fillStyle = '#1c1206'; c.textAlign = 'center';
-    c.font = `700 44px ${DISPLAY}`; c.fillText('GINNI PLUS', w / 2, 56); c.font = `600 20px ${DISPLAY}`; c.fillText('CHAWRI BAZAR · DELHI', w / 2, 88);
-  }), { metalness: .7, roughness: .4 });
-  plate.position.set(.035, .05, .0105); lean.add(plate);
-  g.add(lean);
-  const kick = mesh(rbox(.02, .2, .012, .004), std(0x2a1c0c), 0, .09, -.06); kick.rotation.x = .28; g.add(kick);
+  const g = model('ginniplus'); if (!g) return null;
+  label(g, 'LABEL_tag', tex(450, 100, (c, w) => {
+    c.fillStyle = '#c9a54a'; c.fillRect(0, 0, w, 100); c.fillStyle = '#1c1206'; c.textAlign = 'center';
+    c.font = `700 40px ${DISPLAY}`; c.fillText('GINNI PLUS', w / 2, 50); c.font = `600 19px ${DISPLAY}`; c.fillText('CHAWRI BAZAR · DELHI', w / 2, 82);
+  }));
   return g;
 }
 
-/* Trishla Gold — a ring in an open box */
+/* Trishla Gold — a solitaire in an open velvet box; the stone turns */
 function buildRingBox() {
-  const g = new THREE.Group(), S = .11, shell = std(0x16261f, { roughness: .5 }), satin = std(0xf3ead2, { roughness: .9 });
-  g.add(mesh(rbox(S, .05, S, .01), shell, 0, .025, 0));
-  g.add(mesh(rbox(S - .016, .012, S - .016, .005), satin, 0, .05, 0));
-  g.add(mesh(new THREE.BoxGeometry(S + .002, .003, S + .002), gold(0xe8c766, .35), 0, .046, 0));
-  const lid = new THREE.Group(); lid.position.set(0, .05, -S / 2); lid.rotation.x = -1.92;
-  lid.add(mesh(rbox(S, .032, S, .01), shell, 0, .016, S / 2));
-  const inside = decal(S - .02, S - .02, tex(256, 256, (c, w, h) => {
+  const g = model('trishla', ['diamond']); if (!g) return null;
+  label(g, 'LABEL_lid', tex(256, 256, (c, w, h) => {
     c.fillStyle = '#f3ead2'; c.fillRect(0, 0, w, h); c.fillStyle = '#9a7a24'; c.textAlign = 'center';
     c.font = `700 46px ${DISPLAY}`; c.fillText('TRISHLA', w / 2, 122); c.font = `600 24px ${DISPLAY}`; c.fillText('GOLD & DIAMONDS', w / 2, 158);
-  }), { roughness: .9 });
-  inside.rotation.x = Math.PI / 2; inside.position.set(0, -.0006, S / 2); lid.add(inside);
-  g.add(lid);
-  const au = gold(0xe8c766, .2);
-  g.add(mesh(new THREE.TorusGeometry(.021, .0044, 14, 48), au, 0, .074, .004));
-  g.add(mesh(cylG(.007, .004, .007, 8), au, 0, .0975, .004));
-  const stone = mesh(new THREE.OctahedronGeometry(.0095, 0), std(0xffffff, { roughness: 0, metalness: .1, flatShading: true, envMapIntensity: 3 }), 0, .106, .004); stone.scale.y = .8; g.add(stone);
-  const spark = glow(0xffffff, .05, .8); spark.position.set(0, .108, .012);
+  }));
+  const stone = part(g, 'diamond');
+  const spark = glow(0xffffff, .05, .8); spark.position.copy(stone ? centre(g, stone) : new V3(0, .07, .03)).add(new V3(0, .004, .008));
   g.userData.after = [spark];
-  g.userData.tick = (dt, t) => { stone.rotation.y = t * .9; spark.material.opacity = .25 + .6 * Math.pow(.5 + .5 * Math.sin(t * 3.1), 4); };
+  g.userData.tick = (dt, t) => { if (stone) stone.rotation.y = t * .9; spark.material.opacity = .25 + .6 * Math.pow(.5 + .5 * Math.sin(t * 3.1), 4); };
   return g;
 }
 
-/* Vedic Ratna — a cut stone turning over its cushion */
+/* Vedic Ratna — an oval ruby turning over its velvet pad */
 function buildGem() {
-  const g = new THREE.Group();
-  g.add(mesh(rbox(.13, .03, .13, .012), std(0x7a2e3a, { roughness: .95 }), 0, .015, 0));
-  g.add(mesh(new THREE.BoxGeometry(.134, .004, .134), gold(0xc9a45c, .4), 0, .006, 0));
-  const bezel = mesh(new THREE.TorusGeometry(.03, .004, 10, 40), gold(0xd9b96a, .3), 0, .034, 0); bezel.rotation.x = Math.PI / 2; g.add(bezel);
-  const cutGeo = new THREE.LatheGeometry([[0, -.058], [.05, 0], [.05, .004], [.032, .025], [0, .025]].map(p => new THREE.Vector2(p[0], p[1])), 8);
-  const cut = (color, emis) => std(color, { roughness: .06, metalness: .15, flatShading: true, emissive: emis, emissiveIntensity: .7, envMapIntensity: 2.4 });
-  const stone = mesh(cutGeo, cut(0xc2163f, 0x4a0414), 0, .112, 0); g.add(stone);
-  const small = [[0x1fa36c, 0x063a22, -.043, .043], [0x2d5be0, 0x081a55, .043, .043], [0xf0b429, 0x4a2c00, .043, -.043]].map(([c, e, x, z]) => { const m = mesh(cutGeo, cut(c, e), x, .046, z); m.scale.setScalar(.3); g.add(m); return m; });
-  const spark = glow(0xffd9e2, .09, .7); spark.position.set(.02, .13, .03);
+  const g = model('vedicratna', ['stone']); if (!g) return null;
+  const stone = part(g, 'stone'), y0 = stone ? stone.position.y : 0, c0 = stone ? centre(g, stone) : new V3(0, .12, 0);
+  const spark = glow(0xffd9e2, .09, .7); spark.position.copy(c0).add(new V3(.02, .018, .03));
   g.userData.after = [spark];
   g.userData.tick = (dt, t) => {
-    stone.rotation.y = t * .7; stone.position.y = .112 + Math.sin(t * 1.3) * .006; small.forEach((m, i) => m.rotation.y = -t * .5 + i);
-    spark.material.opacity = .15 + .7 * Math.pow(.5 + .5 * Math.sin(t * 2.3), 6); spark.position.x = Math.sin(t * .7) * .03;
+    if (stone) { stone.rotation.y = t * .7; stone.position.y = y0 + Math.sin(t * 1.3) * .004; }
+    spark.material.opacity = .15 + .7 * Math.pow(.5 + .5 * Math.sin(t * 2.3), 6); spark.position.x = c0.x + Math.sin(t * .7) * .03;
   };
   return g;
 }
 
-/* Isha Fashions — a fan of leather swatches */
-function buildSwatches() {
-  const g = new THREE.Group(), cols = [0x1b1716, 0x5a2a4a, 0x4a2a1a, 0xa8693a, 0xd9bfc4], geo = plateGeo(.21, .078, .014, .0042, .0008);
-  cols.forEach((c, i) => {
-    const p = new THREE.Group(); p.rotation.y = (i - 2) * .3; p.position.y = i * .0062;
-    p.add(mesh(geo, std(c, { roughness: .5, metalness: .05 }), .085, 0, 0));
-    const stitch = mesh(new THREE.BoxGeometry(.17, .0006, .0012), std(0xe9dcc4, { roughness: .9 }), .09, .0056, .03); p.add(stitch);
-    g.add(p);
-  });
-  g.add(mesh(cylG(.008, .008, .036, 16), gold(0xc7a04c, .3), 0, .018, 0));
-  g.add(mesh(cylG(.012, .012, .003, 16), gold(0xc7a04c, .3), 0, .0365, 0));
-  return g;
-}
+/* Isha Fashions — a riveted fan of leather swatches (the tag keeps its printed card) */
+function buildSwatches() { return model('isha'); }
 
-/* Nitida — the Nitidus I electric toothbrush, standing on its charging puck.
-   Modelled on the real product: a straight pearl handle with a mint base cap, a black power
-   button two-thirds of the way up, a slim neck and an oblong head of white bristles, wordmark on the back.
+/* Nitida — the Nitidus I sonic toothbrush on its charging dock.
    The button ring breathes and the battery dots chase while it charges; hover it or pick it up and the head hums. */
 function buildBrush() {
-  const g = new THREE.Group(), mint = 0xbff5e6, R = .019;
-  const pearl = std(0xf4f6f4, { roughness: .22, metalness: .04, envMapIntensity: 1.5 });
-  const gloss = std(0x08090b, { roughness: .08, metalness: .5, envMapIntensity: 1.8 });
-  const steel = std(0xc9d2ce, { metalness: 1, roughness: .2 });
-  const small = m => { m.castShadow = false; return m; };   // too small to be worth a shadow pass
-  const lathe = (pts, seg = 32) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg);
-  /* charging puck with a thin light line round it */
-  g.add(mesh(lathe([[0, 0], [.036, 0], [.038, .003], [.036, .011], [.0215, .0125], [.0205, .017], [0, .017]]), std(0x0c0e12, { roughness: .32, metalness: .55 })));
-  const line = new THREE.Mesh(new THREE.TorusGeometry(.0302, .0011, 6, 48), basic(mint)); line.rotation.x = Math.PI / 2; line.position.y = .0122; g.add(line);
-  /* handle: mint base cap, a hairline gap, then one straight pearl shell with a rounded shoulder */
-  const brush = new THREE.Group(); brush.position.y = .017; g.add(brush);
-  const capH = .017, bodyTop = .188;
-  brush.add(mesh(lathe([[0, 0], [R - .003, 0], [R, .003], [R, capH]]), std(0x8fd6c4, { metalness: .85, roughness: .24 })));
-  brush.add(small(mesh(cylG(R - .0006, R - .0006, .0012, 32), gloss, 0, capH + .0006, 0)));
-  brush.add(mesh(lathe([[R, capH + .0012], [R, bodyTop - .016], [R - .0012, bodyTop - .008], [R - .0045, bodyTop - .002], [.0098, bodyTop], [0, bodyTop]]), pearl));
-  /* power button: gloss black disc, white power symbol, a breathing ring, three battery dots under it.
-     wrap() bends each flat part onto the round handle so nothing pokes past its outline as it turns */
-  const by = .128;
-  const wrap = geo => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + Math.sqrt(Math.max(0, R * R - p.getX(i) ** 2)) - R); geo.computeVertexNormals(); return geo; };
-  const btnGeo = cylG(.0098, .0098, .0036, 28); btnGeo.rotateX(Math.PI / 2);
-  brush.add(small(mesh(wrap(btnGeo), gloss, 0, by, R - .0006)));
-  const icon = new THREE.Mesh(wrap(new THREE.PlaneGeometry(.0128, .0128, 8, 1)), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false, map: tex(128, 128, (c, w) => {
-    c.strokeStyle = '#fff'; c.lineWidth = 9; c.lineCap = 'round';
-    c.beginPath(); c.arc(w / 2, w / 2 + 4, 30, -Math.PI / 2 + .62, -Math.PI / 2 - .62 + TAU); c.stroke();
-    c.beginPath(); c.moveTo(w / 2, w / 2 - 34); c.lineTo(w / 2, w / 2 - 2); c.stroke();
-  }) }));
-  icon.position.set(0, by, R + .0014); brush.add(icon);
-  const ring = new THREE.Mesh(wrap(new THREE.TorusGeometry(.0114, .0008, 6, 36)), basic(mint)); ring.position.set(0, by, R + .0004); brush.add(ring);
-  const dots = [0, 1, 2].map(i => { const d = new THREE.Mesh(new THREE.CircleGeometry(.0012, 12), basic(mint)); d.position.set(0, by - .021 - i * .0062, R + .0003); brush.add(d); return d; });
-  /* wordmark, running up the back of the handle */
-  const word = new THREE.Mesh(new THREE.CylinderGeometry(R + .0003, R + .0003, .07, 12, 1, true, Math.PI - .31, .62), new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, roughness: .3, map: tex(88, 512, c => {
-    c.translate(44, 256); c.rotate(-Math.PI / 2); c.fillStyle = '#7d8a85'; c.font = `700 60px ${DISPLAY}`; c.textAlign = 'center'; c.fillText('N I T I D A', 0, 21);
-  }) }));
-  word.position.y = .075; brush.add(word);
-  /* collar, neck and head: the part that vibrates */
-  const top = new THREE.Group(); top.position.y = bodyTop; brush.add(top);
-  top.add(small(mesh(cylG(.0088, .0098, .005, 24), steel, 0, .0025, 0)));
-  top.add(mesh(lathe([[.0078, .005], [.0062, .014], [.0048, .03], [.0044, .062]], 16), pearl));
-  const headY = .062;
-  top.add(mesh(rbox(.0165, .04, .0074, .0036), pearl, 0, headY + .016, 0));
-  const tuftGeo = cylG(.0017, .0019, .0095, 6); tuftGeo.rotateX(Math.PI / 2);
-  const cells = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) if (!((r === 0 || r === 7) && (c === 0 || c === 3))) cells.push([c, r]);
-  const tufts = new THREE.InstancedMesh(tuftGeo, std(0xffffff, { roughness: .6 }), cells.length), m4 = new THREE.Matrix4(), col = new THREE.Color();
-  cells.forEach(([c, r], i) => {
-    const edge = c === 0 || c === 3 || r === 0 || r === 7, len = edge ? .88 : 1;
-    m4.makeScale(1, 1, len); m4.setPosition((c - 1.5) * .0039, headY + .0015 + r * .0041, .0037 + .00475 * len);
-    tufts.setMatrixAt(i, m4); tufts.setColorAt(i, col.setHex(edge ? 0xdff3ee : 0xffffff));
-  });
-  tufts.receiveShadow = true; top.add(tufts);
-  /* light: a soft halo on the button and a pool under the puck */
-  const halo = glow(mint, .05, .3); halo.position.set(0, .017 + by, R + .004);
+  const g = model('nitida', ['head', 'led', 'batt_0', 'batt_1', 'batt_2', 'dock_line']); if (!g) return null;
+  label(g, 'LABEL_brand', tex(88, 440, c => {
+    c.fillStyle = '#e3dfd6'; c.fillRect(0, 0, 88, 440);
+    c.translate(44, 220); c.rotate(-Math.PI / 2); c.fillStyle = '#7d8a85'; c.font = `700 56px ${DISPLAY}`; c.textAlign = 'center'; c.fillText('N I T I D A', 0, 20);
+  }));
+  const mint = 0xbff5e6, head = part(g, 'head'), led = part(g, 'led');
+  const ring = breathe(led), line = breathe(part(g, 'dock_line')), dots = [0, 1, 2].map(i => breathe(part(g, 'batt_' + i)));
+  const hx = head ? head.position.x : 0, hry = head ? head.rotation.y : 0;
+  const halo = glow(mint, .05, .3); halo.position.copy(led ? centre(g, led) : new V3(0, .15, .02)).add(new V3(0, 0, .004));
   const pool = glow(mint, .16, .18); pool.position.set(0, .02, 0);
   g.userData.after = [halo, pool];
   let hum = 0;
@@ -763,24 +576,42 @@ function buildBrush() {
     const on = !!it && (it.hov > .5 || it.kGoal === 1);
     hum = damp(hum, on ? 1 : 0, on ? 12 : 5, dt);
     const breath = reduce ? .7 : .5 + .5 * Math.sin(t * 1.6), lvl = lerp(.25 + .75 * breath, 1, hum);
-    ring.material.color.setHex(mint).multiplyScalar(.2 + .8 * lvl);
-    line.material.color.setHex(mint).multiplyScalar(.3 + .7 * (reduce ? .7 : .5 + .5 * Math.sin(t * 1.6 - 1.1)));
+    ring(.2 + .8 * lvl); line(.3 + .7 * (reduce ? .7 : .5 + .5 * Math.sin(t * 1.6 - 1.1)));
     const lead = Math.floor(t * 1.3) % 3;
-    dots.forEach((d, i) => d.material.color.setHex(mint).multiplyScalar(on || reduce || i === lead ? 1 : .2));
+    dots.forEach((d, i) => d(on || reduce || i === lead ? 1 : .2));
     halo.material.opacity = .06 + .26 * lvl; pool.material.opacity = .08 + .14 * breath;
     const a = reduce ? 0 : hum;
-    top.position.x = Math.sin(t * 173) * .0007 * a; top.rotation.y = Math.sin(t * 211) * .05 * a;
+    if (head) { head.position.x = hx + Math.sin(t * 173) * .0007 * a; head.rotation.y = hry + Math.sin(t * 211) * .05 * a; }
   };
   return g;
 }
 
-/* Not a project: the fuel */
+/* DKCC Pvt. Ltd. — an architect's presentation model of a villa on a walnut base */
+function buildVilla() {
+  const g = model('dkcc'); if (!g) return null;
+  label(g, 'LABEL_plate', tex(640, 64, (c, w, h) => {
+    c.fillStyle = '#bd9a62'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#2a1d0e'; c.textAlign = 'center'; c.font = `700 34px ${DISPLAY}`; c.fillText('DKCC  ·  SINCE 1996', w / 2, 45);
+  }));
+  return g;
+}
+
+/* Instead Co — a wire-bound growth report with a pen across it */
+function buildReport() {
+  const g = model('insteadco'); if (!g) return null;
+  label(g, 'LABEL_cover', tex(414, 500, (c, w, h) => {
+    c.fillStyle = '#b3b59a'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#121310'; c.font = `700 30px ${DISPLAY}`; c.fillText('Instead Co.', 36, 64);
+    c.fillStyle = '#2e6b1f'; c.fillRect(36, 92, 54, 5);
+    c.fillStyle = '#121310'; c.font = `700 52px ${DISPLAY}`; c.fillText('Growth', 36, 176); c.fillText('Report', 36, 232);
+    c.font = `500 19px ${DISPLAY}`; c.fillStyle = '#3c3f33'; c.fillText('High-intent lead generation', 36, 272);
+  }));
+  return g;
+}
+
+/* Not a project: the fuel. Steam rises off the froth */
 function buildChai() {
-  const g = new THREE.Group();
-  const glass = new THREE.MeshStandardMaterial({ color: 0xdfeaf0, transparent: true, opacity: .22, roughness: .03, metalness: .1 });
-  const gl = mesh(cylG(.037, .028, .092, 28, true), glass, 0, .046, 0); gl.material.side = THREE.DoubleSide; gl.castShadow = false; g.add(gl);
-  g.add(mesh(cylG(.0345, .0268, .072, 28), std(0xb36a2e, { roughness: .35 }), 0, .038, 0));
-  g.add(mesh(cylG(.029, .029, .005, 28), std(0xdfeaf0, { roughness: .1, transparent: true, opacity: .5 }), 0, .0025, 0));
+  const g = model('chai'); if (!g) return null;
   const steam = [];
   for (let i = 0; i < 5; i++) { const s = glow(0xffffff, .05, 0); s.material.blending = THREE.NormalBlending; s.userData.p = i / 5; steam.push(s); }
   g.userData.after = steam;
@@ -881,29 +712,28 @@ if (tier !== 'lite' && !reduce) {
    PLACING THINGS ON THE DESK
    ===================================================================== */
 const BUILD = {
-  bhatti: buildPizza, kaagaz: buildStationery, manzil: buildMap, tigerking: buildFrame, aurenframe: buildGlasses,
+  dkcc: buildVilla, insteadco: buildReport, tigerking: buildFrame, aurenframe: buildGlasses,
   echo: buildEchoRing, detent: buildKeyboard, ideserve: buildTub, pagani: buildCar, techfinds: buildPhone,
   ginniplus: buildHandle, trishla: buildRingBox, vedicratna: buildGem, isha: buildSwatches, nitida: buildBrush
 };
 /* x: left/right, z: back/front, yaw: turn on the desk, tilt: how far it leans towards you when picked up */
 const SPOTS = {
-  bhatti:     { x: -1.13, z: -.25, yaw: .2, tilt: .5 },
+  dkcc:       { x: -1.13, z: -.25, yaw: .15, tilt: .35 },
   tigerking:  { x: -.66, z: -.5, yaw: .1, tilt: -.3 },
   nitida:     { x: -.44, z: -.38, yaw: .3, tilt: -.3 },
   ideserve:   { x: .62, z: -.37, yaw: -.25, tilt: -.2 },
-  manzil:     { x: -.78, z: 0, yaw: -.18, tilt: .75 },
   aurenframe: { x: -.4, z: .03, yaw: .32, tilt: -.2 },
   pagani:     { x: .66, z: -.06, yaw: .5, tilt: .1 },
   ginniplus:  { x: 1.0, z: -.2, yaw: -.3, tilt: -.25 },
   vedicratna: { x: 1.24, z: .07, yaw: .3, tilt: 0 },
-  kaagaz:     { x: -1.1, z: .3, yaw: -.3, tilt: .45 },
+  insteadco:  { x: -1.08, z: .3, yaw: -.12, tilt: .9 },
   echo:       { x: -.66, z: .37, yaw: 0, tilt: 0 },
   detent:     { x: .03, z: .25, yaw: -.02, tilt: .55 },
   techfinds:  { x: .74, z: .34, yaw: -.3, tilt: -.25 },
   trishla:    { x: .97, z: .36, yaw: -.4, tilt: .05 },
   isha:       { x: 1.2, z: .4, yaw: .9, tilt: .8 }
 };
-const TOUR = ['ideserve', 'ginniplus', 'trishla', 'isha', 'detent', 'pagani', 'nitida', 'terminal', 'echo', 'tigerking', 'bhatti', 'kaagaz', 'manzil', 'aurenframe', 'vedicratna', 'techfinds'];
+const TOUR = ['ideserve', 'ginniplus', 'trishla', 'isha', 'detent', 'pagani', 'nitida', 'terminal', 'echo', 'tigerking', 'dkcc', 'insteadco', 'aurenframe', 'vedicratna', 'techfinds'];
 
 const HIT_MAT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 const items = [], hits = [], byId = {};
@@ -922,9 +752,9 @@ function place(model, spot, meta) {
 }
 for (const id of Object.keys(SPOTS)) {
   const p = LIST.find(x => x.id === id); if (!p || !BUILD[id]) continue;
-  place(BUILD[id](), SPOTS[id], { type: 'project', id, p });
+  const m = BUILD[id](); if (m) place(m, SPOTS[id], { type: 'project', id, p });
 }
-place(buildChai(), { x: -.3, z: .33, tilt: -.1 }, { type: 'chai', id: 'chai' });
+{ const m = buildChai(); if (m) place(m, { x: -.3, z: .33, tilt: -.1 }, { type: 'chai', id: 'chai' }); }
 
 const monitor = { type: 'monitor', id: 'terminal', p: LIST.find(x => x.id === 'terminal') };
 screenMesh.userData.item = monitor; hits.push(screenMesh); byId.terminal = monitor;
