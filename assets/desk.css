@@ -1,6 +1,6 @@
 /* ============ THE STUDIO DESK (3D homepage hero) · Graphite skin ============
    Scene code lives in assets/desk.js. The hero has three states:
-   data-state="loading"  placeholder glow while the 3D loads
+   data-state="loading"  the still of the desk while the 3D loads (the canvas fades in over it)
    data-state="live"     canvas is running
    data-state="static"   no WebGL / data saver: text over a still of the desk
    Colours, fonts and radii come from the tokens in assets/styles.css.
@@ -12,9 +12,9 @@
 .desk-stage{position:absolute;inset:0;z-index:0;background:linear-gradient(var(--surface),var(--bg) 72%)}
 #deskCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1s ease;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:0}
 .desk-hero[data-state="live"] #deskCanvas{opacity:1}
-/* no 3D on this device: show a still of the desk instead (the images are only fetched in this state).
+/* while loading, and when there is no 3D: a still of the desk, rendered from the scene at the same framing.
    The gradient on top pulls the still's wall down towards graphite and leaves the objects on the desk in full colour. */
-.desk-hero[data-state="static"] .desk-stage{background:linear-gradient(180deg,rgba(7,8,12,.72) 0%,rgba(7,8,12,.44) 42%,rgba(7,8,12,.06) 66%,rgba(7,8,12,.2) 100%),var(--bg) url(desk-poster.jpg) center bottom/cover no-repeat}
+.desk-hero:is([data-state="static"],[data-state="loading"]) .desk-stage{background:linear-gradient(180deg,rgba(7,8,12,.72) 0%,rgba(7,8,12,.44) 42%,rgba(7,8,12,.06) 66%,rgba(7,8,12,.2) 100%),var(--bg) url(desk-poster.jpg) center bottom/cover no-repeat}
 .desk-hero[data-state="loading"] .desk-stage::after{content:"Setting up the desk…";position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font:500 .75rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;color:var(--text-2);animation:deskBlink 1.5s ease-in-out infinite alternate}
 .desk-hero[data-state="loading"] .desk-stage::before{content:"";position:absolute;left:50%;bottom:52px;width:132px;height:2px;margin-left:-66px;border-radius:2px;background:var(--grad);box-shadow:none;animation:deskLoad 1.5s cubic-bezier(.6,0,.3,1) infinite}
 @keyframes deskBlink{from{opacity:.55}to{opacity:1}}
@@ -97,7 +97,7 @@
 
 @media (max-width:819px){
   .desk-hero{min-height:max(640px,calc(100vh - 68px));min-height:max(640px,calc(100svh - 68px))}
-  .desk-hero[data-state="static"] .desk-stage{background-image:linear-gradient(180deg,rgba(7,8,12,.72) 0%,rgba(7,8,12,.44) 42%,rgba(7,8,12,.06) 66%,rgba(7,8,12,.2) 100%),url(desk-poster-m.jpg)}
+  .desk-hero:is([data-state="static"],[data-state="loading"]) .desk-stage{background-image:linear-gradient(180deg,rgba(7,8,12,.72) 0%,rgba(7,8,12,.44) 42%,rgba(7,8,12,.06) 66%,rgba(7,8,12,.2) 100%),url(desk-poster-m.jpg)}
   .desk-copy{grid-template-columns:1fr;gap:12px;padding-top:20px}
   .desk-shade{background:
     linear-gradient(180deg,rgba(7,8,12,.94) 0%,rgba(7,8,12,.76) 34%,rgba(7,8,12,0) 60%),

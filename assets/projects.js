@@ -67,7 +67,15 @@ const PROJECTS = [
   { id:'isha', featured:false, cat:'shop', kind:'Leather manufacturer', name:'Isha Fashions', glyph:'I',
     url:'https://ishafashion.netlify.app/', host:'ishafashion.netlify.app',
     desc:'B2B site for a leather outerwear and accessories maker \u2014 product ranges, a sketch-to-shipment process, MOQ and lead-time table, and a quote enquiry form for fashion brands.',
-    a:'#f5efee', b:'#d9bfc4', c:'#5a2a4a' }
+    a:'#f5efee', b:'#d9bfc4', c:'#5a2a4a' },
+  { id:'dkcc', featured:false, cat:'shop', kind:'Construction contractor', name:'DKCC Pvt. Ltd.', glyph:'DK',
+    url:'https://dkcc-pvt-ltd.netlify.app/', host:'dkcc-pvt-ltd.netlify.app',
+    desc:'Turnkey construction contractor serving Delhi NCR since 1996 — a scroll-to-walk-through portfolio of structural work, façades, renovations and luxury interiors, with a contact flow for new projects.',
+    a:'#0d0c0b', b:'#2a241c', c:'#c9a36a' },
+  { id:'insteadco', featured:false, cat:'shop', kind:'Marketing agency', name:'Instead Co', glyph:'IC',
+    url:'https://www.insteadco.xyz/', host:'insteadco.xyz',
+    desc:'High-intent lead generation agency for SaaS, D2C and local brands — services, industries served, marketing reports and a free-consultation booking flow.',
+    a:'#f2f2ee', b:'#b3b59a', c:'#2e6b1f' }
 ];
 const CAT_LABELS = { shop:'Live client sites', mockup:'Mockup templates', own:'My own build' };
 const CAT_BLURB = {
