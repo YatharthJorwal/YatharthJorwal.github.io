@@ -164,14 +164,14 @@ section>.wrap{position:relative}
     <h2 class="reveal">What customers actually see</h2>
     <p class="lead reveal">The same shop, two very different first impressions.</p>
     <div class="diff-grid">
-      <div class="panel bad reveal" data-reveal="left" data-tilt="6">
+      <div class="panel bad reveal" data-reveal="left">
         <span class="badge" aria-hidden="true" data-depth="36"><i class="live-dot off"></i>Hidden</span>
         <div class="igrid" aria-hidden="true" data-depth="26"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="miss"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>Not in Google results</div>
         <h3 data-depth="14">Instagram only</h3>
         <p>Only visible to people who already follow you or find you by chance. Doesn't show up when someone searches "shop near me" on Google or Maps.</p>
       </div>
-      <div class="panel win reveal" data-reveal="right" data-tilt="6">
+      <div class="panel win reveal" data-reveal="right">
         <span class="badge accent" aria-hidden="true" data-depth="36"><i class="live-dot accent"></i>Found</span>
         <div class="mini-res" aria-hidden="true" data-depth="26">
           <div class="row"><span class="fav off">•</span>Another shop nearby<small>2.1 km</small></div>
@@ -218,17 +218,17 @@ section>.wrap{position:relative}
     <h2 class="reveal">Founding-client pricing, locked in.</h2>
     <p class="lead reveal">Currently offering founding-client pricing to a few first shops — locked in for you even after rates go up.</p>
     <div class="tiers" data-stagger="110">
-      <div class="tier reveal" data-reveal="flip" data-tilt="6">
+      <div class="tier reveal" data-reveal="flip">
         <span class="name" data-depth="14">Starter</span><h3 data-depth="22">One page</h3><div class="price" data-depth="38">₹1,500–2,000</div>
         <ul><li>Info, contact, location, hours</li><li>Mobile-friendly design</li><li>Live in 3–5 days</li></ul>
         <button class="btn sm" data-plan="Starter — One page" data-depth="24">Enquire about Starter</button>
       </div>
-      <div class="tier mid is-featured reveal" data-reveal="flip" data-tilt="6">
+      <div class="tier mid is-featured reveal" data-reveal="flip">
         <span class="name" data-depth="14">Standard</span><h3 data-depth="22">Multi-page</h3><div class="price grad-text" data-depth="38">₹3,500–4,500</div>
         <ul><li>Home, about, products/menu, contact form</li><li>Mobile-friendly design</li><li>Live in 5 days</li></ul>
         <button class="btn sm ink" data-plan="Standard — Multi-page" data-depth="24">Enquire about Standard</button>
       </div>
-      <div class="tier reveal" data-reveal="flip" data-tilt="6">
+      <div class="tier reveal" data-reveal="flip">
         <span class="name" data-depth="14">Growth</span><h3 data-depth="22">Standard + reach</h3><div class="price" data-depth="38">₹5,500–6,500</div>
         <ul><li>Everything in Standard</li><li>Basic SEO setup</li><li>WhatsApp and Instagram integration</li></ul>
         <button class="btn sm" data-plan="Growth — Standard + reach" data-depth="24">Enquire about Growth</button>
@@ -437,7 +437,7 @@ function thumbHtml(p){
 }
 const featured = PROJECTS.filter(p => p.featured);
 $('#workGrid').innerHTML = featured.map((p,i) => `
-  <a class="project reveal ${i===0?'big':''}" data-reveal="flip" data-tilt="7" href="${esc(p.url)}" target="_blank" rel="noopener">
+  <a class="project reveal ${i===0?'big':''}" data-reveal="flip" href="${esc(p.url)}" target="_blank" rel="noopener">
     ${thumbHtml(p)}
     <div class="body"><span class="kind" data-depth="18">${esc(p.kind)}</span><h3 data-depth="32">${esc(p.name)}</h3><p>${esc(p.desc)}</p><span class="visit" data-depth="24">View live site ${arrow}</span></div>
   </a>`).join('');

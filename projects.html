@@ -207,7 +207,7 @@
     </div>
     <!-- three floating project windows, filled in by the script below from assets/projects.js -->
     <div class="deck-wrap reveal" data-reveal="zoom" data-delay="180" data-parallax="0.1" aria-hidden="true">
-      <div class="deck-pose"><div class="deck" id="deck" data-tilt="8"></div></div>
+      <div class="deck-pose"><div class="deck" id="deck"></div></div>
     </div>
   </div>
   <div class="wrap"><div class="pg-scan" aria-hidden="true"></div></div>
@@ -324,7 +324,7 @@ function winHtml(p){
 
 function cardHtml(p){
   const live = p.cat === 'shop';
-  return `<a class="pcard glass lift reveal" data-tilt="7" href="${escHtml(p.url)}" target="_blank" rel="noopener" style="${tint(p)}">
+  return `<a class="pcard glass lift reveal" href="${escHtml(p.url)}" target="_blank" rel="noopener" style="${tint(p)}">
     <span class="pc-stage" aria-hidden="true">
       <span class="pc-float">
         ${winHtml(p)}
