@@ -287,6 +287,7 @@
   let bg = null, cursorEl = null, field = null, resizeTimer = 0;
 
   function mountBg() {
+    return; // ambient layer (grid, orbs, cursor glow, canvas field) retired: the page is plain --bg
     if (!doc.body) return;
     bg = doc.querySelector('.fx-bg');
     if (!bg) {

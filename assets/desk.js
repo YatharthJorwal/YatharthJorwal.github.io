@@ -10,7 +10,7 @@
    tag are props, not projects.)
 
    The room wears the site's Graphite theme: graphite wall and desk,
-   LEDs that drift through the accent gradient (see LEDS below), a warm
+   LEDs that drift through warm lamp tones (see LEDS below), a warm
    lamp. The objects keep their own brand colours: they are the colour.
 
    Handy while editing:
@@ -52,7 +52,7 @@ const CAT = { shop: 'Live client site', mockup: 'Sample mockup', own: 'My own bu
 /* The labels on the objects are drawn onto canvases once, so the fonts have to be there first.
    fonts.ready alone is not enough: a web font only downloads once something on the page uses that weight. */
 try {
-  const faces = ['600 32px "Space Grotesk"', '700 32px "Space Grotesk"', '400 32px "JetBrains Mono"', '700 32px "JetBrains Mono"'];
+  const faces = ['600 32px "Bricolage Grotesque"', '700 32px "Bricolage Grotesque"', '400 32px "JetBrains Mono"', '700 32px "JetBrains Mono"'];
   const load = async () => {
     await document.fonts.ready;
     for (let i = 0; i < 2; i++) {
@@ -121,7 +121,7 @@ function decal(w, h, map, mat = {}) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, roughness: .75, ...mat }));
   m.receiveShadow = true; return m;
 }
-const DISPLAY = '"Space Grotesk","Segoe UI",system-ui,sans-serif';
+const DISPLAY = '"Bricolage Grotesque","Segoe UI",system-ui,sans-serif';
 const MONO = '"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace';
 const glowTex = tex(128, 128, g => {
   const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -197,7 +197,7 @@ scene.add(lampLight, lampLight.target);
 
 const screenLight = new THREE.PointLight(0x8b9bff, .5, 2.2, 2); screenLight.position.set(.04, .36, .0); scene.add(screenLight);
 const showLight = new THREE.PointLight(0xfff0dc, 0, 7, 2); scene.add(showLight);
-const ledLight = new THREE.PointLight(0xa47bff, 0, 2.6, 2); ledLight.position.set(-.9, .5, -.3); scene.add(ledLight);   // what the wall panels throw onto the desk (no shadows: cheap)
+const ledLight = new THREE.PointLight(0xf0a04b, 0, 2.6, 2); ledLight.position.set(-.9, .5, -.3); scene.add(ledLight);   // what the wall panels throw onto the desk (no shadows: cheap)
 
 /* window light falling across the wall: its colour and strength follow the real time in Delhi */
 const panes = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.6), new THREE.MeshBasicMaterial({
@@ -215,12 +215,12 @@ panes.position.set(1.02, .82, -.615); scene.add(panes);
 
 /* =====================================================================
    LEDS
-   One slow gradient (indigo > violet > magenta: the site's accent) drifts
+   One slow gradient (amber > ember > pale gold: the site's accent) drifts
    along the back wall. The wash behind the desk, its reflection in the
    desk top, the strip on the desk's front edge, the hex panels and the
    glow behind the monitor all sample it, so the room changes colour as one.
    ===================================================================== */
-const LED_STOPS = ['#6f86ff', '#a47bff', '#e07bff'], LED_COL = LED_STOPS.map(c => new THREE.Color(c));
+const LED_STOPS = ['#f0a04b', '#e0733a', '#f6c27a'], LED_COL = LED_STOPS.map(c => new THREE.Color(c));
 const LED_SPAN = 3.4, LED_REPEAT = .55;   // the world width the gradient is laid across, and how much of the loop that width shows at once
 const led = { u: 0, ripple: -1, next: 6 }, cLed = new THREE.Color();
 const ledU = x => (x / LED_SPAN + .5) * LED_REPEAT + led.u;                       // world x -> position in the loop
@@ -312,7 +312,7 @@ function ledTick(dt, t) {
 }
 
 /* a pool of accent light on the desk under whatever the pointer is over */
-const hoverGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lightMat({ map: glowTex, color: 0x8b9bff, opacity: 0 }));
+const hoverGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lightMat({ map: glowTex, color: 0xf0a04b, opacity: 0 }));
 hoverGlow.rotation.x = -Math.PI / 2; hoverGlow.position.y = .0044; hoverGlow.visible = false; scene.add(hoverGlow);
 
 /* dim backdrop that slides in behind whatever you pick up */
@@ -793,7 +793,7 @@ function buildChai() {
 
 /* ---------- fixed furniture: monitor, lamp, mouse ---------- */
 /* terminal palette. t = accent, y = second accent (the keys are what SCRIPT below refers to) */
-const TC = { bg: '#0d1017', bar: '#0a0c12', fg: '#dfe5f1', d: '#6f7a90', t: '#8b9bff', y: '#ff8a5c', ink: '#0a0b12' };
+const TC = { bg: '#0d1017', bar: '#0a0c12', fg: '#dfe5f1', d: '#6f7a90', t: '#f0a04b', y: '#ff8a5c', ink: '#0a0b12' };
 const TW = 1024, TH = 632, tcan = document.createElement('canvas'); tcan.width = TW; tcan.height = TH;
 const tg = tcan.getContext('2d'), screenTex = new THREE.CanvasTexture(tcan); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = ANISO;
 const MON = new V3(.04, 0, -.3), SCREEN_W = .68, SCREEN_H = .42, SCREEN_TILT = -.07;
@@ -826,7 +826,7 @@ const BEAM_DIR = LAMP_AIM.clone().sub(LAMP_AT).sub(LAMP_HEAD).normalize();   // 
   const g = new THREE.Group(); g.position.copy(LAMP_AT);
   const gun = std(0x2c303b, { roughness: .34, metalness: .8 }), dark = std(0x12141a, { roughness: .45, metalness: .7 });
   g.add(mesh(cylG(.085, .095, .02, 40), gun, 0, .01, 0));
-  lamp.ring = new THREE.Mesh(new THREE.TorusGeometry(.06, .0022, 5, 44), basic(0x8b9bff)); lamp.ring.rotation.x = Math.PI / 2; lamp.ring.position.y = .0203; g.add(lamp.ring);   // touch ring
+  lamp.ring = new THREE.Mesh(new THREE.TorusGeometry(.06, .0022, 5, 44), basic(0xf0a04b)); lamp.ring.rotation.x = Math.PI / 2; lamp.ring.position.y = .0203; g.add(lamp.ring);   // touch ring
   const A = new V3(0, .02, 0), B = new V3(.07, .43, -.02), C = LAMP_HEAD.clone();
   g.add(tube(A, B, .0085, dark), tube(B, C, .0085, dark), mesh(new THREE.SphereGeometry(.017, 16, 12), gun, B.x, B.y, B.z));
   const head = new THREE.Group(); head.position.copy(C);
@@ -865,7 +865,7 @@ const BEAM_DIR = LAMP_AIM.clone().sub(LAMP_AT).sub(LAMP_HEAD).normalize();   // 
   }), { roughness: .84 });
   top.rotation.x = -Math.PI / 2; top.position.set(.19, .0036, .27); scene.add(top);
   const m = mesh(new THREE.SphereGeometry(1, 24, 16), std(0x1d2029, { roughness: .3, metalness: .3 }), .44, .0146, .27); m.scale.set(.03, .019, .05); m.rotation.y = -.15; scene.add(m);
-  const wheel = new THREE.Mesh(new THREE.BoxGeometry(.0036, .003, .014), basic(0x8b9bff)); wheel.position.set(.443, .0322, .2502); wheel.rotation.y = -.15; scene.add(wheel);
+  const wheel = new THREE.Mesh(new THREE.BoxGeometry(.0036, .003, .014), basic(0xf0a04b)); wheel.position.set(.443, .0322, .2502); wheel.rotation.y = -.15; scene.add(wheel);
 }
 /* dust drifting through the lamp light */
 let dust = null;
@@ -1244,7 +1244,7 @@ function tick(now) {
   lampLight.shadow.autoUpdate = lk > .003;   // lamp off: do not re-render its shadow map every frame
   lamp.bulb.material.color.setRGB(.2 + .8 * lk + .5 * ember, .18 + .76 * lk + .13 * ember, .17 + .62 * lk);
   lamp.liner.material.emissiveIntensity = .85 * lk + .1 * ember;
-  lamp.ring.material.color.setHex(0x8b9bff).multiplyScalar(lamp.on ? .5 : reduce ? 1 : .6 + .4 * Math.sin(clock * 2.4));   // off: the touch ring pulses, "tap me"
+  lamp.ring.material.color.setHex(0xf0a04b).multiplyScalar(lamp.on ? .5 : reduce ? 1 : .6 + .4 * Math.sin(clock * 2.4));   // off: the touch ring pulses, "tap me"
   lamp.beam.visible = lk * night > .02;
   if (lamp.beam.visible) {
     lamp.beam.material.opacity = .13 * lk * night;

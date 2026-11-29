@@ -16,8 +16,8 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* Graphite theme. --teal is the accent slot and --yel the second-accent slot: the names are kept because the script reads them. */
-:root{--bg:#07080c;--panel:#0d1017;--fg:#dfe5f1;--dim:#7a859b;--teal:#8b9bff;--yel:#ff8a5c;--red:#ff6b6b;
- --line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.16);--soft:rgba(139,155,255,.14);--glow:rgba(139,155,255,.45);--sel:rgba(139,155,255,.32);color-scheme:dark}
+:root{--bg:#07080c;--panel:#0d1017;--fg:#dfe5f1;--dim:#7a859b;--teal:#f0a04b;--yel:#ff8a5c;--red:#ff6b6b;
+ --line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.16);--soft:rgba(240,160,75,.14);--glow:rgba(240,160,75,.45);--sel:rgba(240,160,75,.32);color-scheme:dark}
 /* accent tints follow whatever the theme command puts in --teal */
 @supports (color:color-mix(in srgb,red 50%,blue)){:root{--soft:color-mix(in srgb,var(--teal) 14%,transparent);--glow:color-mix(in srgb,var(--teal) 45%,transparent);--sel:color-mix(in srgb,var(--teal) 32%,transparent)}}
 *{box-sizing:border-box}
@@ -297,7 +297,7 @@ document.addEventListener('keydown', e => {
 /* Theme palettes: [bg, panel, accent, second accent, text, dim text]. The first one is the default look (same values as :root). */
 const OLD_TEXT = ['#d6e4ee', '#7d94a8'];
 const THEMES = {
-  graphite: ['#07080c', '#0d1017', '#8b9bff', '#ff8a5c', '#dfe5f1', '#7a859b'],
+  graphite: ['#07080c', '#0d1017', '#f0a04b', '#ff8a5c', '#dfe5f1', '#7a859b'],
   classic:  ['#0a1626', '#0f2137', '#22d3c5', '#f6c945', ...OLD_TEXT],
   amber:    ['#1a1206', '#261a08', '#ffb000', '#ff7a00', ...OLD_TEXT],
   mint:     ['#08150f', '#0d2318', '#5cff9d', '#d6ff5c', ...OLD_TEXT],
