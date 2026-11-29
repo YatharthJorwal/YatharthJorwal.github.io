@@ -183,23 +183,14 @@ hr,.hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--li
 .igrid i:nth-child(4n){background:linear-gradient(135deg,var(--surface-3),var(--surface))}
 .miss{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font:600 .75rem/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--red);transition:transform .3s var(--ease)}
 .mini-res{display:grid;gap:10px;align-content:center;flex:1}
-.mini-res .row{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:var(--r-sm);background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:var(--fs-sm);font-weight:500;color:var(--text-2);transition:transform .3s var(--ease),translate .7s var(--ease),scale .7s var(--ease),opacity .45s ease}
+.mini-res .row{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:var(--r-sm);background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:var(--fs-sm);font-weight:500;color:var(--text-2);transition:transform .3s var(--ease)}
 .mini-res .row.me{border-color:rgba(var(--accent-rgb),.6);background:var(--accent-soft);color:var(--text);font-weight:600;box-shadow:0 0 0 1px rgba(var(--accent-rgb),.2),0 14px 34px -18px rgba(0,0,0,.55)}
 .mini-res .row small{margin-left:auto;font:500 .75rem/1.3 var(--mono);letter-spacing:.06em;color:var(--muted);white-space:nowrap}
 .mini-res .row.me small{color:var(--accent-hi)}
 .fav{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--grad);color:var(--accent-ink);font-size:.75rem;font-weight:700;font-family:var(--display)}
-/* the "found" moment: your shop climbs past the nearer shop to the top result (rows are equal height, gap 10px).
-   Hover plays it on desktop; touch screens play it once when the panel scrolls in. translate/scale so the tilt's transform still composes. */
-@media (hover:none){
-  .diff-grid .panel.win.in .row.me{translate:0 calc(-100% - 10px);scale:1.04;transition-delay:.9s}
-  .diff-grid .panel.win.in .row:first-child{translate:0 calc(100% + 10px);opacity:.5;transition-delay:.9s}
-  .diff-grid .panel.win.in .row:last-child{opacity:.5;transition-delay:.9s}
-}
 @media (hover:hover){
   .diff-grid .panel.bad:hover{border-color:rgba(255,93,108,.4);box-shadow:var(--shadow),0 0 0 1px rgba(255,93,108,.28),0 18px 50px -22px rgba(0,0,0,.55)}
-  .diff-grid .panel.win:hover .row.me{translate:0 calc(-100% - 10px);scale:1.04}
-  .diff-grid .panel.win:hover .row:first-child{translate:0 calc(100% + 10px);opacity:.5}
-  .diff-grid .panel.win:hover .row:last-child{opacity:.5}
+  .diff-grid .panel.win:hover .row.me{transform:scale(1.03)}
   .diff-grid .panel.bad:hover .miss{transform:translateX(4px)}
 }
 
