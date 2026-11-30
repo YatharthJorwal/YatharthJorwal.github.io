@@ -93,6 +93,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <body>
 <div id="win">
 <div id="bar"><i></i><i></i><i></i><span>yatharth@webs: ~</span><a href="https://yatharthwebs.site/" style="margin-left:auto;color:var(--teal)">back to the site</a></div>
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">Yatharth Webs terminal</h1>
 <main id="term" tabindex="-1" aria-live="polite"></main>
 <nav id="chips" aria-label="Commands"></nav>
 </div>
@@ -601,7 +602,7 @@ async function run(raw) {
   hist.push(cmd); hi = hist.length;
   const echo = print('<span class="t"><span class="pf">visitor@webs:</span>~$</span> ');
   echo.appendChild(document.createTextNode(raw));
-  busy = true; input.readOnly = true;
+  busy = true; input.readOnly = true; term.setAttribute('aria-busy', 'true');
   try {
     if (mode) { await mode(raw.trim()); return; }
     const [head, ...rest] = raw.trim().split(/\s+/);
@@ -610,7 +611,7 @@ async function run(raw) {
     else if (Object.hasOwn(CMDS, name)) await CMDS[name](rest.join(' '));
     else print(`command not found: <span class="r"></span>. Type <span class="t">help</span>.`).querySelector('.r').textContent = cmd;
   } finally {
-    busy = false; input.readOnly = false; if (!matchMedia('(pointer:coarse)').matches) input.focus();
+    busy = false; input.readOnly = false; term.removeAttribute('aria-busy'); if (!matchMedia('(pointer:coarse)').matches) input.focus();
     term.scrollTop = term.scrollHeight;
   }
 }
@@ -625,7 +626,7 @@ input.addEventListener('keydown', e => {
     e.preventDefault();
     const m = names.filter(n => n.startsWith(v));
     if (m.length === 1) input.value = m[0];
-  } else if (e.key === 'Escape' && EMBED) parent.postMessage('yw-term-exit', location.origin);   // inside the homepage monitor: Esc goes back to the desk
+  }
   else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); CMDS.clear(); }
 });
 
@@ -635,6 +636,8 @@ input.addEventListener('keydown', e => {
   b.onclick = () => { if (!busy) run(n); };
   chips.appendChild(b);
 });
+/* inside the homepage monitor: Esc goes back to the desk from anywhere in the page (a running game keeps its own Esc) */
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && EMBED && !busy && !e.defaultPrevented) parent.postMessage('yw-term-exit', location.origin); });
 term.addEventListener('click', e => { if (!getSelection().toString() && e.target.tagName !== 'A') input.focus(); });
 
 try { const t = localStorage.getItem('theme'); if (t && Object.hasOwn(THEMES, t)) { CMDS.theme(t); [...term.querySelectorAll('.line')].pop().remove(); } } catch (e) {}

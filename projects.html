@@ -15,16 +15,15 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Hanken+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Atkinson+Hyperlegible+Next:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
-<meta name="google-site-verification" content="PASTE_GSC_TOKEN_HERE">  <!-- Search Console: replace token, or delete this line if you verify via DNS -->
 <script src="assets/pixel.js"></script>
 <script src="assets/fx.js" defer></script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1102043718863613&ev=PageView&noscript=1" alt=""></noscript>
 <style>
 /* projects.html · page-only styles (Graphite theme).
    Everything shared lives in assets/styles.css: tokens, .glass, .badge, .kicker, .band, .handles and the fx.js motion hooks
-   ([data-tilt] / [data-depth] / [data-spot] / [data-magnetic] / [data-parallax] / .reveal).
+   ([data-spot] / [data-magnetic] / [data-parallax] / .reveal).
    Project colours: each tile and deck slab carries --a / --b (screen gradient) and --c (glyph) inline, from assets/projects.js. */
 
 /* ---- hero ---- */
@@ -41,12 +40,10 @@
 .cat-nav b:empty{display:none}
 
 /* a floating deck of three project windows (decorative, desktop only).
-   .deck-wrap = perspective + scroll parallax · .deck-pose = the resting 3D pose · .deck = pointer tilt · .slab = one window */
+   .deck-wrap = perspective + scroll parallax · .deck-pose = the resting 3D pose · .slab = one window */
 .deck-wrap{position:relative;height:340px;perspective:1000px}
 .deck-pose{position:absolute;inset:0;transform:rotateX(12deg) rotateY(18deg) rotateZ(-3deg);transform-style:preserve-3d}
-/* the pose above already sits inside .deck-wrap's perspective, so the tilt adds rotation only */
-.deck{position:absolute;inset:0;--tilt-persp:100000px}
-.deck::after{content:none}
+.deck{position:absolute;inset:0}
 .slab{--a:#111a33;--b:#27356b;--c:#aebcff;position:absolute;width:54%;transform-style:preserve-3d;animation:pg-bob 7s ease-in-out infinite alternate}
 .slab.s1{left:0;top:4%;transform:translateZ(-50px);animation-delay:-2s}
 .slab.s2{left:15%;top:27%;transform:translateZ(15px);animation-delay:-4.5s}
@@ -315,11 +312,11 @@ const tint = p => `--a:${escHtml(p.a)};--b:${escHtml(p.b)};--c:${escHtml(p.c)}`;
 /* A mini browser window in the project's own colours (decorative: its container is aria-hidden).
    data-depth = how far a layer lifts towards the viewer while its [data-tilt] parent is tilted (assets/fx.js). */
 function winHtml(p){
-  return `<span class="pc-win" data-depth="26">
+  return `<span class="pc-win">
           <span class="pc-bar"><i></i><i></i><i></i><span>${escHtml(p.host)}</span></span>
           <span class="pc-scr"><i class="pc-ln l1"></i><i class="pc-ln l2"></i><i class="pc-cta"></i></span>
         </span>
-        <span class="pc-glyph" data-depth="60">${escHtml(p.glyph)}</span>`;
+        <span class="pc-glyph">${escHtml(p.glyph)}</span>`;
 }
 
 function cardHtml(p){
@@ -328,16 +325,16 @@ function cardHtml(p){
     <span class="pc-stage" aria-hidden="true">
       <span class="pc-float">
         ${winHtml(p)}
-        <span class="pc-chip badge${live ? ' green' : ''}" data-depth="44">${live ? '<i class="live-dot green"></i>' : ''}${escHtml(CAT_CHIP[p.cat] || '')}</span>
+        <span class="pc-chip badge${live ? ' green' : ''}">${live ? '<i class="live-dot green"></i>' : ''}${escHtml(CAT_CHIP[p.cat] || '')}</span>
       </span>
     </span>
     <div class="pc-body">
       <div class="pc-top"><span class="kind">${escHtml(p.kind)}</span></div>
-      <h3 data-depth="18">${escHtml(p.name)}</h3>
+      <h3>${escHtml(p.name)}</h3>
       <p>${escHtml(p.desc)}</p>
       <div class="pc-foot">
         <span class="pc-link"><span class="pc-visit">Visit site<span class="sr-only"> (opens in a new tab)</span></span> <span class="host">${escHtml(p.host)}</span></span>
-        <span class="pc-go" data-depth="30">${arrow}</span>
+        <span class="pc-go">${arrow}</span>
       </div>
     </div>
   </a>`;

@@ -205,7 +205,7 @@ lampLight.shadow.mapSize.set(tier === 'full' ? 1024 : 512, tier === 'full' ? 102
 lampLight.shadow.bias = -.0006; lampLight.shadow.normalBias = .02; lampLight.shadow.camera.near = .1; lampLight.shadow.camera.far = 4;
 scene.add(lampLight, lampLight.target);
 
-const screenLight = new THREE.PointLight(0x8b9bff, .5, 2.2, 2); screenLight.position.set(.04, .36, .0); scene.add(screenLight);
+const screenLight = new THREE.PointLight(0xf2efe8, .5, 2.2, 2); screenLight.position.set(.04, .36, .0); scene.add(screenLight);
 const showLight = new THREE.PointLight(0xfff0dc, 0, 7, 2); scene.add(showLight);
 const ledLight = new THREE.PointLight(0xf0a04b, 0, 2.6, 2); ledLight.position.set(-.9, .5, -.3); scene.add(ledLight);   // what the wall panels throw onto the desk (no shadows: cheap)
 
@@ -274,9 +274,9 @@ wash.position.set(0, .37, -.618); scene.add(wash);
 const deskWash = ledPlane(DESK_W, .52, lightMat({ map: ledTex, alphaMap: riseTex, side: THREE.DoubleSide }));
 deskWash.rotation.x = Math.PI / 2; deskWash.position.set(0, .0009, -DESK_D / 2 + .26); scene.add(deskWash);
 /* a thin strip let into the desk's front edge, and its bloom */
-const strip = ledPlane(DESK_W - .1, .009, new THREE.MeshBasicMaterial({ map: ledTex, toneMapped: false }));
+const strip = ledPlane(DESK_W - .1, .005, new THREE.MeshBasicMaterial({ map: ledTex, toneMapped: false }));
 strip.position.set(0, -.021, DESK_D / 2 + .0024); scene.add(strip);
-const stripGlow = ledPlane(DESK_W - .1, .085, lightMat({ map: ledTex, alphaMap: bandTex }));
+const stripGlow = ledPlane(DESK_W - .1, .04, lightMat({ map: ledTex, alphaMap: bandTex }));
 stripGlow.position.set(0, -.021, DESK_D / 2 + .004); scene.add(stripGlow);
 
 /* hexagonal light panels on the wall, top left */
@@ -641,11 +641,11 @@ if (tier === 'lite') { bias[0].position.x = MON.x; bias[1].visible = false; }
   screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_W, SCREEN_H), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
   screenMesh.position.z = .0136; head.add(screenMesh);
   noteMesh = decal(.085, .085, tex(256, 256, (c, w, h) => {
-    /* the price tag: a pale lilac sticky note */
-    c.fillStyle = '#ddd7ff'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(60,40,160,.13)'; c.fillRect(0, 0, w, 34);
-    c.fillStyle = '#16182c'; c.textAlign = 'center'; c.font = `600 34px ${DISPLAY}`; c.fillText('from', w / 2, 92);
-    c.fillStyle = '#3a2bbd'; c.font = `700 68px ${DISPLAY}`; c.fillText('₹1,500', w / 2, 160);
-    c.fillStyle = '#16182c'; c.font = `600 28px ${DISPLAY}`; c.fillText('live in 5 days', w / 2, 212);
+    /* the price tag: a yellow sticky note */
+    c.fillStyle = '#fbe3a1'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(140,80,0,.12)'; c.fillRect(0, 0, w, 34);
+    c.fillStyle = '#21180a'; c.textAlign = 'center'; c.font = `600 34px ${DISPLAY}`; c.fillText('from', w / 2, 92);
+    c.fillStyle = '#8a4100'; c.font = `700 68px ${DISPLAY}`; c.fillText('₹1,500', w / 2, 160);
+    c.fillStyle = '#21180a'; c.font = `600 28px ${DISPLAY}`; c.fillText('live in 5 days', w / 2, 212);
   }), { roughness: .9 });
   noteMesh.position.set(.322, -.196, .0142); noteMesh.rotation.z = -.07; noteMesh.castShadow = true; head.add(noteMesh);
   g.add(head); scene.add(g);

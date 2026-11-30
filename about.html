@@ -15,9 +15,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Hanken+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Atkinson+Hyperlegible+Next:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
-<meta name="google-site-verification" content="PASTE_GSC_TOKEN_HERE">  <!-- Search Console: replace token, or delete this line if you verify via DNS -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much does a website for a local shop cost?", "acceptedAnswer": {"@type": "Answer", "text": "Yatharth Webs sites start at ₹1,500–2,000 for a one-page site, ₹3,500–4,500 for a multi-page site, and ₹5,500–6,500 for a multi-page site with basic SEO and WhatsApp/Instagram integration."}}, {"@type": "Question", "name": "How long does it take to build a shop website?", "acceptedAnswer": {"@type": "Answer", "text": "Most sites go live in about five days: a WhatsApp chat on day one, a live preview on day three, and launch on day five."}}, {"@type": "Question", "name": "Do you build websites for shops outside Delhi?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The work is done remotely over WhatsApp, and clients so far include shops in Delhi and Hyderabad."}}, {"@type": "Question", "name": "Who is Yatharth Webs?", "acceptedAnswer": {"@type": "Answer", "text": "Yatharth Webs is the freelance web design studio of Yatharth Jorwal, building simple, fast websites for local businesses in Delhi NCR and beyond."}}]}</script>
 <script src="assets/pixel.js"></script>
 <script src="assets/fx.js" defer></script>
@@ -32,7 +31,7 @@
 .ab-hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:64px;align-items:center}
 .ab-hero .lead{max-width:54ch}
 
-/* spec sheet: a tilting glass card that floats inside four fixed corner ticks */
+/* spec sheet: a glass card inside four fixed corner ticks */
 .ab-stage{position:relative;justify-self:end;width:min(100%,430px)}
 .ab-frame{--tick:rgba(255,255,255,.34);position:absolute;inset:-14px;pointer-events:none;animation:ab-breathe 4.5s ease-in-out infinite alternate;background:
   linear-gradient(var(--tick),var(--tick)) 0 0/18px 1px no-repeat,linear-gradient(var(--tick),var(--tick)) 0 0/1px 18px no-repeat,
@@ -53,7 +52,6 @@
 
 /* the opening note: an accent line draws itself down the left edge when it scrolls in */
 .ab-note{position:relative;max-width:60ch;margin-top:72px;font-size:clamp(1.02rem,1.45vw,1.18rem);line-height:1.72;color:var(--text-2)}
-.ab-note.reveal:not(.in)::before{transform:scaleY(0)}
 
 /* ---- section heads and running text ---- */
 .ab-head{max-width:720px}
@@ -141,8 +139,8 @@
         <i class="ab-frame" aria-hidden="true"></i>
         <div class="ab-spec glass float">
           <i class="ab-scan" aria-hidden="true"></i>
-          <div class="ab-spec-head" data-depth="34"><span><i class="live-dot" aria-hidden="true"></i>At a glance</span><span class="muted">Delhi NCR</span></div>
-          <dl class="specs" data-depth="18">
+          <div class="ab-spec-head"><span><i class="live-dot" aria-hidden="true"></i>At a glance</span><span class="muted">Delhi NCR</span></div>
+          <dl class="specs">
             <div><dt>Turnaround</dt><dd><span class="grad-text">5 days</span></dd></div>
             <div><dt>Pricing from</dt><dd>₹1,500</dd></div>
             <div><dt>Process</dt><dd>WhatsApp-first</dd></div>
@@ -164,16 +162,16 @@
     </div>
     <div class="who-grid" data-stagger="110">
       <div class="who-card glass reveal">
-        <div class="who-top" data-depth="40" aria-hidden="true"><i class="who-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l1 12h-15l1-12z"/><path d="M9 8V7a3 3 0 016 0v1"/></svg></i><i class="who-n">01</i></div>
-        <b data-depth="26">E-commerce &amp; retail</b><span data-depth="12">Nutrition, jewellery, hardware &amp; stationery stores with full product catalogues.</span>
+        <div class="who-top" aria-hidden="true"><i class="who-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l1 12h-15l1-12z"/><path d="M9 8V7a3 3 0 016 0v1"/></svg></i><i class="who-n">01</i></div>
+        <b>E-commerce &amp; retail</b><span>Nutrition, jewellery, hardware &amp; stationery stores with full product catalogues.</span>
       </div>
       <div class="who-card glass reveal">
-        <div class="who-top" data-depth="40" aria-hidden="true"><i class="who-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18"/><path d="M4 3v5a3 3 0 006 0V3"/><path d="M17 21v-7h-2.5V8.5C14.5 5.5 15.6 3.6 17 3v11"/></svg></i><i class="who-n">02</i></div>
-        <b data-depth="26">Restaurants</b><span data-depth="12">Menus, ordering flows and location details built to convert hungry visitors fast.</span>
+        <div class="who-top" aria-hidden="true"><i class="who-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18"/><path d="M4 3v5a3 3 0 006 0V3"/><path d="M17 21v-7h-2.5V8.5C14.5 5.5 15.6 3.6 17 3v11"/></svg></i><i class="who-n">02</i></div>
+        <b>Restaurants</b><span>Menus, ordering flows and location details built to convert hungry visitors fast.</span>
       </div>
       <div class="who-card glass reveal">
-        <div class="who-top" data-depth="40" aria-hidden="true"><i class="who-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9.2 15l2 2 3.6-4"/></svg></i><i class="who-n">03</i></div>
-        <b data-depth="26">Services &amp; travel</b><span data-depth="12">Booking-led sites for chauffeur, travel and appointment-based businesses.</span>
+        <div class="who-top" aria-hidden="true"><i class="who-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9.2 15l2 2 3.6-4"/></svg></i><i class="who-n">03</i></div>
+        <b>Services &amp; travel</b><span>Booking-led sites for chauffeur, travel and appointment-based businesses.</span>
       </div>
     </div>
     <p class="ab-p reveal">See the actual sites on the <a href="projects.html">work page</a> — real client builds are kept clearly separate from sample mockups there.</p>
@@ -203,17 +201,17 @@
     </div>
     <div class="tiers" data-stagger="110">
       <div class="tier reveal">
-        <span class="name" data-depth="14">Starter</span><h3 data-depth="22">One page</h3><div class="price" data-depth="40">₹1,500–2,000</div>
+        <span class="name">Starter</span><h3>One page</h3><div class="price">₹1,500–2,000</div>
         <ul><li>Info, contact, location, hours</li><li>Mobile-friendly design</li><li>Live in 3–5 days</li></ul>
         <a class="btn sm" data-magnetic href="index.html?plan=Starter#enquire">Enquire about Starter</a>
       </div>
       <div class="tier mid is-featured reveal">
-        <span class="name" data-depth="14">Standard</span><h3 data-depth="22">Multi-page</h3><div class="price grad-text" data-depth="40">₹3,500–4,500</div>
+        <span class="name">Standard</span><h3>Multi-page</h3><div class="price grad-text">₹3,500–4,500</div>
         <ul><li>Home, about, products/menu, contact form</li><li>Mobile-friendly design</li><li>Live in 5 days</li></ul>
         <a class="btn sm ink" data-magnetic href="index.html?plan=Standard#enquire">Enquire about Standard</a>
       </div>
       <div class="tier reveal">
-        <span class="name" data-depth="14">Growth</span><h3 data-depth="22">Standard + reach</h3><div class="price" data-depth="40">₹5,500–6,500</div>
+        <span class="name">Growth</span><h3>Standard + reach</h3><div class="price">₹5,500–6,500</div>
         <ul><li>Everything in Standard</li><li>Basic SEO setup</li><li>WhatsApp and Instagram integration</li></ul>
         <a class="btn sm" data-magnetic href="index.html?plan=Growth#enquire">Enquire about Growth</a>
       </div>

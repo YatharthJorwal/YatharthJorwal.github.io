@@ -7,7 +7,7 @@
    desk.js measures the height of .desk-copy and frames the scene below it,
    so keep that block compact. */
 
-.desk-hero{position:relative;isolation:isolate;padding:0;min-height:max(600px,calc(100vh - 68px));min-height:max(600px,calc(100svh - 68px));background:var(--bg);color:var(--text);overflow:hidden;display:flex;flex-direction:column}
+.desk-hero{position:relative;isolation:isolate;padding:0;min-height:max(600px,calc(100vh - var(--nav-h)));min-height:max(600px,calc(100svh - var(--nav-h)));background:var(--bg);color:var(--text);overflow:hidden;display:flex;flex-direction:column}
 /* placeholder behind the canvas: plain graphite */
 .desk-stage{position:absolute;inset:0;z-index:0;background:linear-gradient(var(--surface),var(--bg) 72%)}
 #deskCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1s ease;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:0}
@@ -96,7 +96,7 @@
 .desk-open .fab{opacity:0;pointer-events:none;visibility:hidden;transition:transform .25s var(--ease),opacity .25s ease,visibility 0s .25s}
 
 @media (max-width:819px){
-  .desk-hero{min-height:max(640px,calc(100vh - 68px));min-height:max(640px,calc(100svh - 68px))}
+  .desk-hero{min-height:max(640px,calc(100vh - var(--nav-h)));min-height:max(640px,calc(100svh - var(--nav-h)))}
   .desk-hero:is([data-state="static"],[data-state="loading"]) .desk-stage{background-image:linear-gradient(180deg,rgba(7,8,12,.72) 0%,rgba(7,8,12,.44) 42%,rgba(7,8,12,.06) 66%,rgba(7,8,12,.2) 100%),url(desk-poster-m.jpg)}
   .desk-copy{grid-template-columns:1fr;gap:12px;padding-top:20px}
   .desk-shade{background:
@@ -121,5 +121,5 @@
   .dc-hint{display:none}
 }
 @media (max-width:600px){
-  .desk-hero{min-height:max(620px,calc(100vh - 58px));min-height:max(620px,calc(100svh - 58px))}
+  .desk-hero{min-height:max(620px,calc(100vh - var(--nav-h)));min-height:max(620px,calc(100svh - var(--nav-h)))}
 }

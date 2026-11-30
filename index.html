@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Hanken+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Atkinson+Hyperlegible+Next:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
@@ -24,11 +24,9 @@
 <link rel="preload" as="image" href="assets/desk-poster-m.jpg" media="(max-width:819px)">
 <style>
 /* index.html only: a few accents on top of assets/styles.css (theme) and assets/desk.css (hero).
-   The motion comes from assets/fx.js through the data-tilt / data-depth / data-spot / data-magnetic / data-parallax hooks. */
+   The motion comes from assets/fx.js through the data-spot / data-magnetic / data-parallax hooks. */
 main>section{isolation:isolate}
 section>.wrap{position:relative}
-/* cards that enter with data-reveal="flip" keep a bottom transform-origin; the pointer tilt should turn around the centre */
-[data-tilt].is-tilting,[data-tilt].is-settling{transform-origin:50% 50%}
 
 /* difference: the Instagram-only side is dim, the website side is lit */
 .panel>.badge{align-self:flex-start;margin-bottom:18px}
@@ -48,16 +46,6 @@ section>.wrap{position:relative}
   .diff-grid .panel.win:hover{border-color:rgba(var(--accent-rgb),.7);box-shadow:inset 0 1px 0 rgba(var(--accent-rgb),.45),inset 0 110px 90px -80px rgba(var(--accent-rgb),.16),0 32px 56px -28px rgba(0,0,0,.95)}
 }
 
-/* work + difference: extra layers while a card tilts (fx.js sets --nx / --ny, -1..1, on the tilted card) */
-@media (hover:hover) and (pointer:fine){
-  .project .body,.panel.win .mini-res{transform-style:preserve-3d}
-  .project.is-tilting .glyph{transform:translate(calc(var(--nx)*7px),calc(var(--ny)*6px));transition:transform .18s ease-out}
-  .project.is-tilting .ln{transform:translate(calc(var(--nx)*4px),calc(var(--ny)*3px));transition:transform .18s ease-out}
-  .project.is-tilting .pilly{transform:translate(calc(var(--nx)*12px),calc(var(--ny)*9px));transition:transform .18s ease-out}
-  .diff-grid .panel.win.is-tilting .row.me{transform:translateZ(26px)}
-  /* lifted buttons keep their own hover transitions */
-  [data-tilt] .btn[data-depth]{transition:transform .45s var(--ease),box-shadow .3s ease,background-color .3s ease,border-color .3s ease,color .3s ease}
-}
 
 /* reviews: each new review eases in */
 .rev-stage>:not(.rev-nav){animation:revIn .55s var(--ease) both}
@@ -71,7 +59,6 @@ section>.wrap{position:relative}
 .fab{transition:transform .25s var(--ease),opacity .25s ease,translate .45s var(--ease)}
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<meta name="google-site-verification" content="PASTE_GSC_TOKEN_HERE">  <!-- Search Console: replace token, or delete this line if you verify via DNS -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "@id": "https://yatharthwebs.site/#business", "name": "Yatharth Webs", "alternateName": ["YatharthWebs", "Yatharth Webs Delhi"], "url": "https://yatharthwebs.site/", "description": "Freelance web design and development for local shops in Delhi NCR. Simple, fast websites live in five days, priced from ₹1,500.", "founder": {"@type": "Person", "name": "Yatharth Jorwal", "url": "https://yatharthwebs.site/about.html"}, "areaServed": {"@type": "AdministrativeArea", "name": "Delhi NCR, India"}, "priceRange": "₹1,500–₹6,500", "sameAs": ["https://instagram.com/yatharthwebs", "https://x.com/yatharth404", "https://github.com/YatharthJorwal"]}</script>
 <script src="assets/pixel.js"></script>
 <script src="assets/fx.js" defer></script>
@@ -132,9 +119,9 @@ section>.wrap{position:relative}
   </div>
   <div class="desk-tip" id="deskTip" hidden></div>
 
-  <article class="desk-card" id="deskCard" hidden aria-live="polite">
+  <article class="desk-card" id="deskCard" hidden>
     <div class="dc-top"><span class="dc-cat"></span><span class="dc-n"></span><button type="button" class="x" data-desk="close" aria-label="Back to the desk">×</button></div>
-    <h2 class="dc-name"></h2>
+    <h2 class="dc-name" aria-live="polite"></h2>
     <p class="dc-kind"></p>
     <p class="dc-desc"></p>
     <div class="dc-actions">
@@ -165,20 +152,20 @@ section>.wrap{position:relative}
     <p class="lead reveal">The same shop, two very different first impressions.</p>
     <div class="diff-grid">
       <div class="panel bad reveal" data-reveal="left">
-        <span class="badge" aria-hidden="true" data-depth="36"><i class="live-dot off"></i>Hidden</span>
-        <div class="igrid" aria-hidden="true" data-depth="26"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="badge" aria-hidden="true"><i class="live-dot off"></i>Hidden</span>
+        <div class="igrid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="miss"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>Not in Google results</div>
-        <h3 data-depth="14">Instagram only</h3>
+        <h3>Instagram only</h3>
         <p>Only visible to people who already follow you or find you by chance. Doesn't show up when someone searches "shop near me" on Google or Maps.</p>
       </div>
       <div class="panel win reveal" data-reveal="right">
-        <span class="badge accent" aria-hidden="true" data-depth="36"><i class="live-dot accent"></i>Found</span>
-        <div class="mini-res" aria-hidden="true" data-depth="26">
+        <span class="badge accent" aria-hidden="true"><i class="live-dot accent"></i>Found</span>
+        <div class="mini-res" aria-hidden="true">
           <div class="row"><span class="fav off">•</span>Another shop nearby<small>2.1 km</small></div>
           <div class="row me"><span class="fav">Y</span>Your shop<small>Right here</small></div>
           <div class="row"><span class="fav off">•</span>Another shop nearby<small>3.4 km</small></div>
         </div>
-        <h3 data-depth="14">With a website</h3>
+        <h3>With a website</h3>
         <p>Shows up when someone actively searches for what you sell — nearby, right now, ready to visit or order.</p>
       </div>
     </div>
@@ -219,19 +206,19 @@ section>.wrap{position:relative}
     <p class="lead reveal">Currently offering founding-client pricing to a few first shops — locked in for you even after rates go up.</p>
     <div class="tiers" data-stagger="110">
       <div class="tier reveal" data-reveal="flip">
-        <span class="name" data-depth="14">Starter</span><h3 data-depth="22">One page</h3><div class="price" data-depth="38">₹1,500–2,000</div>
+        <span class="name">Starter</span><h3>One page</h3><div class="price">₹1,500–2,000</div>
         <ul><li>Info, contact, location, hours</li><li>Mobile-friendly design</li><li>Live in 3–5 days</li></ul>
-        <button class="btn sm" data-plan="Starter — One page" data-depth="24">Enquire about Starter</button>
+        <button class="btn sm" data-plan="Starter — One page">Enquire about Starter</button>
       </div>
       <div class="tier mid is-featured reveal" data-reveal="flip">
-        <span class="name" data-depth="14">Standard</span><h3 data-depth="22">Multi-page</h3><div class="price grad-text" data-depth="38">₹3,500–4,500</div>
+        <span class="name">Standard</span><h3>Multi-page</h3><div class="price grad-text">₹3,500–4,500</div>
         <ul><li>Home, about, products/menu, contact form</li><li>Mobile-friendly design</li><li>Live in 5 days</li></ul>
-        <button class="btn sm ink" data-plan="Standard — Multi-page" data-depth="24">Enquire about Standard</button>
+        <button class="btn sm ink" data-plan="Standard — Multi-page">Enquire about Standard</button>
       </div>
       <div class="tier reveal" data-reveal="flip">
-        <span class="name" data-depth="14">Growth</span><h3 data-depth="22">Standard + reach</h3><div class="price" data-depth="38">₹5,500–6,500</div>
+        <span class="name">Growth</span><h3>Standard + reach</h3><div class="price">₹5,500–6,500</div>
         <ul><li>Everything in Standard</li><li>Basic SEO setup</li><li>WhatsApp and Instagram integration</li></ul>
-        <button class="btn sm" data-plan="Growth — Standard + reach" data-depth="24">Enquire about Growth</button>
+        <button class="btn sm" data-plan="Growth — Standard + reach">Enquire about Growth</button>
       </div>
     </div>
   </div>
@@ -251,7 +238,7 @@ section>.wrap{position:relative}
           <p>Your review goes to me first and gets published here once I've read it.</p>
           <div class="field">
             <label id="rateLbl">Your rating</label>
-            <div class="starpick" id="starpick" role="radiogroup" aria-labelledby="rateLbl"></div>
+            <div class="starpick" id="starpick" role="radiogroup" aria-labelledby="rateLbl" aria-describedby="rateErr"></div>
             <div class="err" id="rateErr"></div>
           </div>
           <div class="two">
@@ -430,7 +417,7 @@ if ('IntersectionObserver' in window && !reduce){
 
 /* project cards */
 function thumbHtml(p){
-  return `<div class="thumb" aria-hidden="true" data-depth="30" style="--a:${p.a};--b:${p.b};--c:${p.c}">
+  return `<div class="thumb" aria-hidden="true" style="--a:${p.a};--b:${p.b};--c:${p.c}">
     <div class="bar"><i class="live-dot"></i><i></i><i></i><span>${esc(p.host)}</span></div>
     <div class="scr"><div class="glyph">${esc(p.glyph)}</div><div class="ln l1"></div><div class="ln l2"></div><div class="pilly">Visit site</div></div>
   </div>`;
@@ -439,11 +426,10 @@ const featured = PROJECTS.filter(p => p.featured);
 $('#workGrid').innerHTML = featured.map((p,i) => `
   <a class="project reveal ${i===0?'big':''}" data-reveal="flip" href="${esc(p.url)}" target="_blank" rel="noopener">
     ${thumbHtml(p)}
-    <div class="body"><span class="kind" data-depth="18">${esc(p.kind)}</span><h3 data-depth="32">${esc(p.name)}</h3><p>${esc(p.desc)}</p><span class="visit" data-depth="24">View live site ${arrow}</span></div>
+    <div class="body"><span class="kind">${esc(p.kind)}</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><span class="visit">View live site ${arrow}</span></div>
   </a>`).join('');
 $('#moreCount').textContent = '+' + (PROJECTS.length - featured.length);
 
-/* the 3D tilt, glare and lifted layers on these cards come from assets/fx.js (data-tilt / data-depth above) */
 
 /* modal */
 const modal = $('#modal'); let lastFocus = null;
@@ -546,7 +532,8 @@ $('#eType').addEventListener('change', e => {
 });
 function setErr(input, msg){
   const f = input.closest('.field'); f.classList.toggle('bad', !!msg);
-  const e = $('.err', f); if (e) e.textContent = msg || '';
+  const e = $('.err', f);
+  if (e){ e.id = e.id || input.id + 'Err'; e.textContent = msg || ''; input.setAttribute('aria-describedby', e.id); }
   input.setAttribute('aria-invalid', !!msg);
 }
 let via = 'wa';
@@ -555,6 +542,7 @@ function finish(form, done, fb, link, isMail){
   fb.href = link; fb.textContent = isMail ? 'Open the email draft' : 'Open WhatsApp';
   fb.classList.toggle('wa', !isMail);
   form.hidden = true; done.classList.add('show');
+  const h = $('h3', done); h.tabIndex = -1; h.focus({preventScroll:true});
 }
 
 /* enquiry form */
@@ -630,8 +618,16 @@ renderReview(); startRotate();
 let rating = 0;
 const sp = $('#starpick');
 sp.innerHTML = [1,2,3,4,5].map(i => `<button type="button" role="radio" aria-checked="false" aria-label="${i} star${i>1?'s':''}" data-r="${i}">${starSvg}</button>`).join('');
-function paint(n){ $$('button', sp).forEach((b,i) => { b.classList.toggle('on', i < n); b.setAttribute('aria-checked', i+1 === rating); }); }
-sp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rating = +b.dataset.r; paint(rating); $('#rateErr').textContent = ''; });
+function paint(n){ $$('button', sp).forEach((b,i) => { b.classList.toggle('on', i < n); b.setAttribute('aria-checked', i+1 === rating); b.tabIndex = i+1 === (rating || 1) ? 0 : -1; }); }
+function rate(n){ rating = n; paint(n); $('#rateErr').textContent = ''; }
+paint(0);
+sp.addEventListener('click', e => { const b = e.target.closest('button'); if (b) rate(+b.dataset.r); });
+sp.addEventListener('keydown', e => {
+  const step = {ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1}[e.key];
+  const to = e.key === 'Home' ? 1 : e.key === 'End' ? 5 : step ? Math.min(5, Math.max(1, (rating || (step > 0 ? 0 : 2)) + step)) : 0;
+  if (!to) return;
+  e.preventDefault(); rate(to); $(`button[data-r="${to}"]`, sp).focus();
+});
 sp.addEventListener('mouseover', e => { const b = e.target.closest('button'); if (b) paint(+b.dataset.r); });
 sp.addEventListener('mouseleave', () => paint(rating));
 $('#revForm').addEventListener('submit', e => {
@@ -641,7 +637,7 @@ $('#revForm').addEventListener('submit', e => {
   $('#rateErr').textContent = badRate ? 'Pick a star rating.' : '';
   setErr(n, badName ? 'Enter your name.' : '');
   setErr(t, badText ? 'Write at least a sentence.' : '');
-  if (badRate || badName || badText) return;
+  if (badRate || badName || badText){ (badRate ? $('button[tabindex="0"]', sp) : badName ? n : t).focus(); return; }
   const v = {name:n.value.trim(), shop:$('#rShop').value.trim(), rating, text:t.value.trim()};
   const text = ['Hi Yatharth,', '', 'Here is my review of Yatharth Webs.', '', `Rating: ${v.rating}/5`, v.shop ? `Shop: ${v.shop}` : null, '', v.text, '', 'Thanks,', v.name].filter(x => x !== null).join('\n');
   const isMail = via === 'mail';

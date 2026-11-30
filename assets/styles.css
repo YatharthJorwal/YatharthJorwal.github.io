@@ -4,7 +4,7 @@
    Motion layer: assets/fx.js (load with <script src="assets/fx.js" defer></script>).
 
    FONTS (one <link> per page)
-     https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Hanken+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap
+     https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Atkinson+Hyperlegible+Next:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap
 
    TOKENS  see :root. These are the only theme tokens. The old crayon tokens
      (ink, paper, card, white, yellow, teal, muted-inverse ...) are gone.
@@ -21,17 +21,16 @@
      .kicker  .grad-text (also: <em> inside h1/h2)  .glass (+ .lift)  .badge
      .is-featured  .live-dot  .handles/.handle/.h-ico/.h-txt/.h-go  .handles.mini
      .band (+ .glow)  .page-hero  .specs  .float  .mono  .muted  .sr-only  .hr
-     [data-tilt] [data-depth] [data-spot] [data-magnetic] [data-parallax]
+     [data-spot] [data-magnetic] [data-parallax]
      .reveal + data-reveal="up|left|right|flip|zoom" + data-delay / data-stagger
 
    WHICH CSS PROPERTY EACH EFFECT OWNS (so they compose instead of fighting)
-     transform : .reveal (before .in), [data-tilt] while tilting, [data-depth]
+     transform : .reveal (before .in)
      translate : card hover lift, [data-magnetic], [data-parallax], .float
      ::before  : .is-featured / .tier.mid (rotating ring)
-     ::after   : [data-tilt] (glare), [data-spot] (spotlight)
-   Rules of thumb: do not put overflow:hidden, filter, opacity<1 or isolation on
-   a [data-tilt] element (it flattens the 3D layers); if an element is .reveal
-   do not give it its own `transition` unless it lists opacity and transform.
+     ::after   : [data-spot] (spotlight)
+   Rule of thumb: if an element is .reveal do not give it its own `transition`
+   unless it lists opacity and transform.
    ========================================================================== */
 
 /* ---------- 1. tokens ---------- */
@@ -46,7 +45,7 @@
   --glow:0 0 0 1px var(--line-2);
   --shadow:inset 0 1px 0 rgba(255,255,255,.05),0 30px 60px -30px rgba(0,0,0,.9);
   --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
-  --body:'Hanken Grotesk','Segoe UI',system-ui,-apple-system,sans-serif;
+  --body:'Atkinson Hyperlegible Next','Segoe UI',system-ui,-apple-system,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
   /* type scale */
   --fs-2xs:.78rem; --fs-xs:.85rem; --fs-sm:.92rem; --fs-md:1.15rem;
@@ -59,7 +58,7 @@
 
 /* ---------- 2. base + type ---------- */
 *{box-sizing:border-box;margin:0;padding:0}
-html{color-scheme:dark;background:var(--bg);scroll-behavior:smooth;scroll-padding-top:76px;overflow-x:hidden;scrollbar-color:rgba(255,255,255,.2) transparent;-webkit-text-size-adjust:100%}
+html{--nav-h:68px;color-scheme:dark;background:var(--bg);scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 8px);overflow-x:hidden;scrollbar-color:rgba(255,255,255,.2) transparent;-webkit-text-size-adjust:100%}
 /* body stays transparent so the fixed ambient layer (z-index:-1) shows through. overflow-x:clip keeps the nav sticky. */
 body{font-family:var(--body);background:transparent;color:var(--text);line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}   /* clip only: a hidden fallback here would stop the nav sticking on older Safari; html already blocks sideways scroll */
 img,svg{max-width:100%;display:block}
@@ -198,7 +197,7 @@ hr,.hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--li
 /* ---------- 9. work + project thumbnails ----------
    The thumbnail keeps each project's own colours: --a/--b (screen gradient) and --c (glyph), set inline from projects.js */
 .work-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;gap:24px;margin-top:44px}
-/* no overflow:hidden here on purpose: it would flatten [data-tilt] depth layers. The thumb rounds its own corners. */
+/* the thumb rounds its own corners */
 .project{display:flex;flex-direction:column;text-decoration:none;color:var(--text)}
 .project.big{grid-row:span 2}
 .project .body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -297,7 +296,7 @@ hr,.hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--li
 .price{font-family:var(--display);font-weight:700;font-size:var(--fs-2xl);font-size:clamp(1.4rem,12.5cqi,2.1rem);letter-spacing:-.035em;line-height:1.15;margin:6px 0 14px;color:var(--text)}
 .tier ul{list-style:none;display:grid;gap:10px;margin-bottom:24px;padding-top:16px;border-top:1px solid var(--line)}
 .tier li{display:flex;gap:10px;font-size:.95rem;color:var(--text-2)}
-.tier li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23c6cdff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.3)}
+.tier li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23f7c58e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.3)}
 .tier .btn{margin-top:auto}
 @media (hover:hover){.tier.mid:hover{border-color:rgba(var(--accent-rgb),.8)}}
 
@@ -402,10 +401,10 @@ hr,.hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--li
 footer{position:relative;margin-top:-1px;padding:34px 0;border-top:1px solid var(--line);background:rgba(255,255,255,.012)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 24px;align-items:center;font:500 .75rem/1.5 var(--mono);letter-spacing:.04em;color:var(--muted)}
 footer nav{display:flex;flex-wrap:wrap;gap:0 8px;margin-inline:-6px}
-footer nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 6px;text-decoration:none;color:var(--text-2);transition:color .2s ease}   /* 40px tap targets: this is the only site nav on phones */
+footer nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 6px;text-decoration:none;color:var(--text-2);transition:color .2s ease}   /* 40px tap targets */
 footer nav a:hover{color:#fff}
 
-.fab{position:fixed;right:20px;bottom:20px;z-index:40;width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,var(--green),var(--green-d));color:#fff;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 16px 36px -10px rgba(0,0,0,.55);transition:transform .25s var(--ease),opacity .25s ease}
+.fab{position:fixed;right:20px;bottom:20px;z-index:40;width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#3be37f,var(--green));color:#03170a;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 16px 36px -10px rgba(0,0,0,.55);transition:transform .25s var(--ease),opacity .25s ease}
 .fab:hover{transform:translateY(-3px) scale(1.05)}
 .fab.hide{opacity:0;pointer-events:none;transform:scale(.7);visibility:hidden;transition:transform .25s var(--ease),opacity .25s ease,visibility 0s .25s}
 .fab svg{width:28px;height:28px}
@@ -425,31 +424,12 @@ footer nav a:hover{color:#fff}
 /* fx.js adds .is-revealing for the length of the entrance so no other transition list can swallow it */
 .reveal.in.is-revealing{transition:opacity .7s var(--ease) var(--rv-delay,0ms),transform .8s var(--ease) var(--rv-delay,0ms)}
 
-/* [data-tilt="deg"]  pointer 3D tilt (fine pointers only). fx.js sets --rx/--ry (deg), --mx/--my (%), --nx/--ny (-1..1)
-   and toggles .is-tilting (then .is-settling while it eases back). ::after is the glare.
-   Children with data-depth="px" lift towards the viewer while tilting (fx.js copies the value into --z). */
-:where([data-tilt]){position:relative}
-[data-tilt]{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;--nx:0;--ny:0;transform-style:preserve-3d}
-@media (hover:hover) and (pointer:fine){
-  [data-tilt].is-tilting,[data-tilt].is-settling{transform:perspective(var(--tilt-persp,1000px)) rotateX(var(--rx)) rotateY(var(--ry))!important}
-  [data-tilt].is-tilting{z-index:2;will-change:transform;transition:transform .16s ease-out,translate .35s var(--ease),border-color .3s ease,box-shadow .35s ease,background-color .3s ease}
-  [data-tilt].is-settling{transition:transform .65s var(--ease),translate .35s var(--ease),border-color .3s ease,box-shadow .35s ease,background-color .3s ease}
-  [data-tilt]::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s ease;background:radial-gradient(520px circle at var(--mx) var(--my),rgba(255,255,255,.11),rgba(var(--accent-rgb),.06) 34%,transparent 62%)}
-  [data-tilt].is-tilting::after{opacity:1}
-  [data-tilt] [data-depth]{transition:transform .45s var(--ease)}
-  [data-tilt].is-tilting [data-depth]{transform:translateZ(var(--z,24px))}
-  /* a tilted card is a real 3D space: a child with its own 3D rotation would cut through the card.
-     index.html used to rotate .thumb from an inline script; on a [data-tilt] card that is switched off. */
-  .project[data-tilt] .thumb{transform:none!important}
-  .project[data-tilt].is-tilting .thumb[data-depth]{transform:translateZ(var(--z,24px))!important}
-}
-
 /* [data-spot]  cursor spotlight behind the element's content. fx.js sets --mx/--my (px) and toggles .is-spot.
-   Tune with --spot-size / --spot-color. Ignored on [data-tilt] elements (their glare does the job). */
-:where([data-spot]:not([data-tilt])){position:relative;isolation:isolate}
-[data-spot]:not([data-tilt]){--mx:50%;--my:0px}
-[data-spot]:not([data-tilt])::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .5s ease;background:radial-gradient(var(--spot-size,460px) circle at var(--mx) var(--my),var(--spot-color,rgba(var(--accent-rgb),.14)),transparent 70%)}
-[data-spot].is-spot:not([data-tilt])::after{opacity:1}
+   Tune with --spot-size / --spot-color. */
+:where([data-spot]){position:relative;isolation:isolate}
+[data-spot]{--mx:50%;--my:0px}
+[data-spot]::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .5s ease;background:radial-gradient(var(--spot-size,460px) circle at var(--mx) var(--my),var(--spot-color,rgba(var(--accent-rgb),.14)),transparent 70%)}
+[data-spot].is-spot::after{opacity:1}
 
 /* [data-magnetic]  pulled a few px towards the pointer. fx.js sets --tx/--ty (px) and toggles .is-magnetic. */
 :where([data-magnetic]){transition:translate .45s var(--ease)}
@@ -465,7 +445,11 @@ footer nav a:hover{color:#fff}
   .diff-grid,.work-grid,.rev-grid,.enq,.tiers{grid-template-columns:minmax(0,1fr)}
   .enq{gap:36px}
   .project.big{grid-row:auto}
-  .links{display:none}
+  html{--nav-h:108px}
+  .nav .wrap{flex-wrap:wrap;height:auto;padding-top:10px;row-gap:2px}
+  .links{order:3;width:100%;gap:22px;overflow-x:auto;scrollbar-width:none;font-size:.88rem}
+  .links::-webkit-scrollbar{display:none}
+  .links a{flex:none;padding:10px 0 12px}
   .two{grid-template-columns:minmax(0,1fr)}
   /* the timeline turns vertical: line down the left, nodes beside each card */
   .steps{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:0;padding-left:48px}
@@ -475,9 +459,9 @@ footer nav a:hover{color:#fff}
   .step::before{left:-49px;top:22px}
 }
 @media (max-width:600px){
-  html{scroll-padding-top:66px}
+  html{--nav-h:98px}
   section{padding:60px 0}
-  .nav .wrap{height:58px;gap:10px}
+  .nav .wrap{gap:10px;padding-top:8px}
   .brand img{height:24px}
   .nav .btn.sm{padding:8px 13px;font-size:.82rem;white-space:nowrap;gap:7px}
   .nav .btn.sm svg{width:16px;height:16px}
@@ -496,8 +480,7 @@ footer nav a:hover{color:#fff}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .reveal{opacity:1!important;transform:none!important}
-  [data-tilt],[data-tilt].is-tilting,[data-tilt].is-settling,[data-tilt] [data-depth]{transform:none!important}
-  [data-tilt]::after,.fx-canvas,.fx-cursor,.live-dot::after,.fab::before{display:none!important}
+  .live-dot::after,.fab::before{display:none!important}
   [data-magnetic],[data-parallax],.float{translate:none!important}
   .steps::after{transform:none!important}
   .btn.y::after,.btn.ink::after,.scr::after{display:none}
